@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" shape-rendering="crispEdges" viewBox="0 0 128 128">
+  <path fill="#e82020" d="M56 0h16v8H56zM24 8h80v8H24zM16 16h8v8h-8z"/>
+  <path fill="#b01818" d="M24 16h80v8H24z"/>
+  <path fill="#e82020" d="M104 16h8v8h-8zM16 24h8v8h-8z"/>
+  <path fill="#b01818" d="M24 24h8v8h-8z"/>
+  <path fill="#0a0008" d="M32 24h64v8H32z"/>
+  <path fill="#b01818" d="M96 24h8v8h-8z"/>
+  <path fill="#e82020" d="M104 24h8v8h-8zM16 32h8v8h-8z"/>
+  <path fill="#b01818" d="M24 32h8v8h-8z"/>
+  <path fill="#0a0008" d="M32 32h8v8h-8z"/>
+  <path fill="#00d4e8" d="M40 32h8v8h-8z"/>
+  <path fill="#fff" d="M48 32h8v8h-8z"/>
+  <path fill="#0a0008" d="M56 32h16v8H56z"/>
+  <path fill="#fff" d="M72 32h8v8h-8z"/>
+  <path fill="#00d4e8" d="M80 32h8v8h-8z"/>
+  <path fill="#0a0008" d="M88 32h8v8h-8z"/>
+  <path fill="#b01818" d="M96 32h8v8h-8z"/>
+  <path fill="#e82020" d="M104 32h8v8h-8zM16 40h8v8h-8z"/>
+  <path fill="#b01818" d="M24 40h8v8h-8z"/>
+  <path fill="#0a0008" d="M32 40h8v8h-8z"/>
+  <path fill="#00d4e8" d="M40 40h8v8h-8zM48 40h8v8h-8z"/>
+  <path fill="#0a0008" d="M56 40h16v8H56z"/>
+  <path fill="#00d4e8" d="M72 40h8v8h-8zM80 40h8v8h-8z"/>
+  <path fill="#0a0008" d="M88 40h8v8h-8z"/>
+  <path fill="#b01818" d="M96 40h8v8h-8z"/>
+  <path fill="#e82020" d="M104 40h8v8h-8zM16 48h8v8h-8z"/>
+  <path fill="#b01818" d="M24 48h8v8h-8z"/>
+  <path fill="#0a0008" d="M32 48h64v8H32z"/>
+  <path fill="#00d4e8" d="M44 48h8v8h-8zM76 48h8v8h-8z" opacity=".7"/>
+  <path fill="#b01818" d="M96 48h8v8h-8z"/>
+  <path fill="#e82020" d="M104 48h8v8h-8zM16 56h8v8h-8z"/>
+  <path fill="#b01818" d="M24 56h8v8h-8z"/>
+  <path fill="#0a0008" d="M32 56h64v8H32z"/>
+  <path fill="#e82020" d="M48 56h8v8h-8zM56 56h16v8H56zM72 56h8v8h-8z"/>
+  <path fill="#b01818" d="M96 56h8v8h-8z"/>
+  <path fill="#e82020" d="M104 56h8v8h-8zM16 64h8v8h-8z"/>
+  <path fill="#b01818" d="M24 64h8v8h-8z"/>
+  <path fill="#0a0008" d="M32 64h64v8H32z"/>
+  <path fill="#b01818" d="M96 64h8v8h-8z"/>
+  <path fill="#e82020" d="M104 64h8v8h-8zM16 72h8v8h-8z"/>
+  <path fill="#b01818" d="M24 72h80v8H24z"/>
+  <path fill="#e82020" d="M104 72h8v8h-8zM24 80h80v8H24z"/>
+  <path fill="#b01818" d="M32 88h64v8H32z"/>
+  <path fill="#e82020" d="M24 96h80v8H24z"/>
+  <path fill="#00d4e8" d="M48 96h8v8h-8z"/>
+  <path fill="gold" d="M60 96h8v8h-8z"/>
+  <path fill="#00d4e8" d="M72 96h8v8h-8z"/>
+  <path fill="#b01818" d="M24 104h80v8H24z"/>
+  <path fill="#e82020" d="M32 112h24v8H32zM72 112h24v8H72zM24 120h32v8H24zM72 120h32v8H72z"/>
+</svg>

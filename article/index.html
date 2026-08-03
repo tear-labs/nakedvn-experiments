@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Naked Von Neumann: VN Entropy is Better and Faster for JEPA | Tear Labs</title>
+  <meta name="description" content="A controlled objective swap: replacing SIGReg with von Neumann entropy trains 3–6× faster and yields stronger frozen image representations.">
+  <meta property="og:title" content="Naked Von Neumann: VN Entropy is Better and Faster for JEPA">
+  <meta property="og:description" content="3–6× fewer epochs, 2.15–4.62× less GPU time, higher on all eight frozen image readouts.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/og.png">
+  <link rel="icon" type="image/svg+xml" href="assets/tearbot.svg">
+  <meta name="theme-color" content="#F3F1EE">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/vendor/katex/katex.min.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="https://tearlabs.ai/" aria-label="Tear Labs home">
+      <img class="brand-bot" src="assets/tearbot.svg" alt="">
+      <span class="wordmark"><i>Tear</i> Labs</span>
+    </a>
+    <span class="thread">Research Notes</span>
+  </header>
+
+  <div class="hero-scene" aria-hidden="true">
+    <svg class="hero-sun" viewBox="0 0 64 64" shape-rendering="crispEdges" width="64" height="64">
+      <rect x="28" y="0" width="8" height="4" fill="#FCE070"/>
+      <rect x="28" y="60" width="8" height="4" fill="#FCE070"/>
+      <rect x="0" y="28" width="4" height="8" fill="#FCE070"/>
+      <rect x="60" y="28" width="4" height="8" fill="#FCE070"/>
+      <rect x="8" y="8" width="4" height="4" fill="#FCE070"/>
+      <rect x="52" y="8" width="4" height="4" fill="#FCE070"/>
+      <rect x="8" y="52" width="4" height="4" fill="#FCE070"/>
+      <rect x="52" y="52" width="4" height="4" fill="#FCE070"/>
+      <rect x="24" y="12" width="16" height="4" fill="#0A0008"/>
+      <rect x="16" y="16" width="32" height="4" fill="#0A0008"/>
+      <rect x="12" y="20" width="40" height="24" fill="#0A0008"/>
+      <rect x="16" y="44" width="32" height="4" fill="#0A0008"/>
+      <rect x="24" y="48" width="16" height="4" fill="#0A0008"/>
+      <rect x="24" y="16" width="16" height="4" fill="#FCE070"/>
+      <rect x="20" y="20" width="24" height="4" fill="#FCE070"/>
+      <rect x="16" y="24" width="32" height="16" fill="#FCE070"/>
+      <rect x="20" y="40" width="24" height="4" fill="#FCE070"/>
+      <rect x="24" y="44" width="16" height="4" fill="#FCE070"/>
+      <rect x="24" y="24" width="4" height="4" fill="#FCFCFC"/>
+    </svg>
+    <svg class="hero-cloud hero-cloud-a" viewBox="0 0 64 24" shape-rendering="crispEdges" width="64" height="24">
+      <rect x="16" y="0" width="32" height="4" fill="#384878"/>
+      <rect x="8" y="4" width="48" height="4" fill="#384878"/>
+      <rect x="0" y="8" width="64" height="12" fill="#384878"/>
+      <rect x="20" y="4" width="24" height="4" fill="#FCFCFC"/>
+      <rect x="12" y="8" width="40" height="4" fill="#FCFCFC"/>
+      <rect x="4" y="12" width="56" height="4" fill="#FCFCFC"/>
+      <rect x="8" y="16" width="48" height="4" fill="#7D9EFF"/>
+    </svg>
+    <svg class="hero-cloud hero-cloud-b" viewBox="0 0 64 24" shape-rendering="crispEdges" width="64" height="24">
+      <rect x="16" y="0" width="32" height="4" fill="#384878"/>
+      <rect x="8" y="4" width="48" height="4" fill="#384878"/>
+      <rect x="0" y="8" width="64" height="12" fill="#384878"/>
+      <rect x="20" y="4" width="24" height="4" fill="#FCFCFC"/>
+      <rect x="12" y="8" width="40" height="4" fill="#FCFCFC"/>
+      <rect x="4" y="12" width="56" height="4" fill="#FCFCFC"/>
+      <rect x="8" y="16" width="48" height="4" fill="#7D9EFF"/>
+    </svg>
+    <svg class="hero-cloud hero-cloud-c" viewBox="0 0 64 24" shape-rendering="crispEdges" width="64" height="24">
+      <rect x="16" y="0" width="32" height="4" fill="#384878"/>
+      <rect x="8" y="4" width="48" height="4" fill="#384878"/>
+      <rect x="0" y="8" width="64" height="12" fill="#384878"/>
+      <rect x="20" y="4" width="24" height="4" fill="#FCFCFC"/>
+      <rect x="12" y="8" width="40" height="4" fill="#FCFCFC"/>
+      <rect x="4" y="12" width="56" height="4" fill="#FCFCFC"/>
+      <rect x="8" y="16" width="48" height="4" fill="#7D9EFF"/>
+    </svg>
+    <svg class="hero-bird hero-bird-a" viewBox="0 0 16 8" shape-rendering="crispEdges" width="16" height="8">
+      <rect x="0" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="10" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="4" y="2" width="8" height="2" fill="#202040"/>
+    </svg>
+    <svg class="hero-bird hero-bird-b" viewBox="0 0 16 8" shape-rendering="crispEdges" width="16" height="8">
+      <rect x="0" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="10" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="4" y="2" width="8" height="2" fill="#202040"/>
+    </svg>
+  </div>
+
+  <main id="main">
+    <article>
+<header class="title-block">
+<h1>Naked Von Neumann: VN Entropy is Better and Faster for JEPA</h1>
+<p class="deck">Switching SigReg for Von Neumann Entropy regularization speeds up training by 3-6x and ends up higher on image tasks</p>
+<div class="byline">
+  <div><h3>Authors</h3><p>Lev Stambler</p></div>
+  <div><h3>Affiliation</h3><p><a href="https://tearlabs.ai/">Tear Labs</a></p></div>
+  <div><h3>Published</h3><p>July 27, 2026</p></div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#introduction">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="14" y="18" width="66" height="4" rx="0" class="t-line"/>
+      <rect x="14" y="30" width="88" height="4" rx="0" class="t-line"/>
+      <rect x="14" y="42" width="76" height="4" rx="0" class="t-line"/>
+      <rect x="14" y="54" width="52" height="4" rx="0" class="t-line"/>
+      <circle cx="98" cy="20" r="7" class="t-vn"/>
+    </svg>
+    <span>Introduction</span>
+  </a>
+  <a href="#objective">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="10" y="30" width="26" height="20" rx="0" class="t-box"/>
+      <path d="M40 40 h14 M54 40 l16 -18 M54 40 l16 18" class="t-edge"/>
+      <rect x="72" y="10" width="38" height="22" rx="0" class="t-vn-box"/>
+      <rect x="72" y="48" width="38" height="22" rx="0" class="t-sig-box"/>
+    </svg>
+    <span>The objective</span>
+  </a>
+  <a href="#faster">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <polyline points="12,66 36,34 62,24 108,16" class="t-vn-line"/>
+      <polyline points="12,70 36,56 62,48 108,40" class="t-sig-line"/>
+    </svg>
+    <span>Faster to quality</span>
+  </a>
+  <a href="#stronger">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="16" y="38" width="9" height="32" class="t-vn"/>
+      <rect x="27" y="48" width="9" height="22" class="t-sig"/>
+      <rect x="52" y="30" width="9" height="40" class="t-vn"/>
+      <rect x="63" y="44" width="9" height="26" class="t-sig"/>
+      <rect x="88" y="24" width="9" height="46" class="t-vn"/>
+      <rect x="99" y="40" width="9" height="30" class="t-sig"/>
+    </svg>
+    <span>Stronger readouts</span>
+  </a>
+  <a href="#geometry">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <circle cx="30" cy="26" r="4" class="t-vn"/><circle cx="42" cy="20" r="4" class="t-vn"/>
+      <circle cx="38" cy="34" r="4" class="t-vn"/><circle cx="26" cy="38" r="4" class="t-vn"/>
+      <circle cx="48" cy="28" r="4" class="t-vn"/>
+      <circle cx="78" cy="52" r="4" class="t-sig"/><circle cx="90" cy="46" r="4" class="t-sig"/>
+      <circle cx="86" cy="60" r="4" class="t-sig"/><circle cx="74" cy="62" r="4" class="t-sig"/>
+      <circle cx="96" cy="56" r="4" class="t-sig"/>
+    </svg>
+    <span>Geometry</span>
+  </a>
+  <a href="#discussion">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <path d="M12 44 H108" class="t-edge"/>
+      <circle cx="30" cy="44" r="6" class="t-box"/>
+      <circle cx="68" cy="44" r="6" class="t-sig"/>
+      <circle cx="98" cy="44" r="6" class="t-vn"/>
+    </svg>
+    <span>Discussion</span>
+  </a>
+  <a href="#appendix">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="16" y="20" width="8" height="8" class="t-vn"/>
+      <rect x="32" y="22" width="72" height="4" rx="0" class="t-line"/>
+      <rect x="16" y="38" width="8" height="8" class="t-vn"/>
+      <rect x="32" y="40" width="60" height="4" rx="0" class="t-line"/>
+      <rect x="16" y="56" width="8" height="8" class="t-vn"/>
+      <rect x="32" y="58" width="66" height="4" rx="0" class="t-line"/>
+    </svg>
+    <span>Appendix</span>
+  </a>
+</nav>
+
+<section id="introduction">
+<h2>Introduction</h2>
+<p>Joint-embedding predictive architectures (JEPA)<a class="cite" href="#ref-14" title="LeCun, Y. A Path Towards Autonomous Machine Intelligence. OpenReview, 2022.">[14]</a><a class="cite" href="#ref-15" title="Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., Le…">[15]</a> are a form of self-supervised learning (SSL) which aim to learn a representation of its inputs without <strong>any</strong> labeling. Rather than labels, JEPA simply requires multiple augmented views of each piece of data in the dataset.<sup class="fn"><a href="#fn-1">†</a></sup>
+The goal is to learn a useful (and implicit) representation of the data.</p>
+<p>Alignment alone is insufficient to learn a good representation. A model can cheat by mapping every input to one point: thus all augmented points share the same representation.
+Thus, in LeJEPA<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a> and similar works<a class="cite" href="#ref-5" title="Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. Whitening for Self-Sup…">[5]</a><a class="cite" href="#ref-6" title="Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. Barlow Twins: Self-…">[6]</a><a class="cite" href="#ref-7" title="Bardes, A., Ponce, J., and LeCun, Y. VICReg: Variance-Invariance-Covariance R…">[7]</a> SIGReg (or some other regularizer) is added which pushes the projected features towards an isotropic Gaussian (or some other geometry).</p>
+<p>We focus in on the regularizer in this note though we also explore other simplifications to the JEPA objective.
+Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluations, we swap out the SIGReg auxiliary loss term for a von Neumann (VN) entropy loss which maximizes the spectral entropy of the normalized embeddings' Gram matrix:</p>
+<p class="equation" data-tex="\underbrace{(1 - \lambda)\, \mathcal{L}_{\mathrm{inv}} + \lambda \, T_{\mathrm{EP}}}_{\text{SIGReg (LeJEPA)}} \quad\longrightarrow\quad \underbrace{\mathbb{E}_{i&lt;j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}}_{\text{VN (this note)}}"></p>
+<p>The objective is not new (I-VNE+ 2022<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a>, VNE CVPR 2023<a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a>), and I-VNE+ already trained it non-contrastively — positive pairs only, no negatives. What is new, as far as the author is aware, is the head-to-head against SIGReg on a modern JEPA substrate: matched protocols, separately tuned, measured as time-to-quality. Concurrent JEPA work varies the target distribution<a class="cite" href="#ref-16" title="Kuang, Y., Dagade, Y., Rudner, T. G. J., Balestriero, R., and LeCun, Y. Recti…">[16]</a> rather than swapping in a spectral objective, and no VN-versus-SIGReg comparison appears in the literature to date.</p>
+<p>Findings:</p>
+<ul>
+<li>CIFAR-10 / ResNet-18: VN hits every shared frozen-accuracy threshold in 3–6× fewer epochs, 2.15–4.62× less GPU time.</li>
+<li>Final frozen readouts: VN higher on all five CIFAR readouts and all three Imagenette / ViT-S readouts (+13.1 ridge points there). 8/8 overall.</li>
+<li>Outside images (tabular, audio, video): VN wins each main readout, but SIGReg wins kNN on tabular and audio. Cheap screens, one seed for tabular — boundary evidence only.</li>
+<li>The "naked" variant drops the MLP projector entirely. VN still trains, but loses ~4 points on CIFAR-10 and 12.5–15.6 points on CIFAR-100 transfer, so the projector stays in the main recipe (Figure 9, appendix).</li>
+</ul>
+<p class="footnote" id="fn-1">† One can argue the augmentation function is still a supervised signal: it is chosen conditional on the data, encoding what should not matter about each input.</p>
+</section>
+
+<section id="objective">
+<h2>VN Entropy Objective</h2>
+<p>Both arms share the pipeline in Figure 1. Only the loss on the projector outputs differs.</p>
+<figure class="fig fig-wide" id="fig-1">
+  <svg viewBox="0 0 900 440" role="img" aria-label="Pipeline diagram: two augmented views pass through a shared encoder and MLP projector, then either the VN objective (normalize, align views, maximize spectral entropy) or SIGReg (align raw views, match random one-dimensional slices to a Gaussian)" width="900" height="440">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="diag-arrowhead"/>
+      </marker>
+    </defs>
+    <rect x="24" y="175" width="92" height="90" rx="0" class="diag-box"/>
+    <text x="70" y="215" class="diag-label" text-anchor="middle">image</text>
+    <text x="70" y="236" class="diag-math" text-anchor="middle">x</text>
+    <path d="M116 205 L158 160" class="diag-arrow" marker-end="url(#arr)"/>
+    <path d="M116 235 L158 280" class="diag-arrow" marker-end="url(#arr)"/>
+    <text x="126" y="214" class="diag-note">augment</text>
+    <rect x="162" y="128" width="104" height="56" rx="0" class="diag-box"/>
+    <text x="214" y="152" class="diag-label" text-anchor="middle">view</text>
+    <text x="214" y="172" class="diag-math" text-anchor="middle">v&#8321;</text>
+    <rect x="162" y="256" width="104" height="56" rx="0" class="diag-box"/>
+    <text x="214" y="280" class="diag-label" text-anchor="middle">view</text>
+    <text x="214" y="300" class="diag-math" text-anchor="middle">v&#8322;</text>
+    <path d="M266 156 L318 196" class="diag-arrow" marker-end="url(#arr)"/>
+    <path d="M266 284 L318 244" class="diag-arrow" marker-end="url(#arr)"/>
+    <rect x="322" y="164" width="128" height="112" rx="0" class="diag-box diag-shared"/>
+    <text x="386" y="206" class="diag-label" text-anchor="middle">shared encoder</text>
+    <text x="386" y="228" class="diag-math" text-anchor="middle">f<tspan baseline-shift="sub" font-size="11">&#952;</tspan></text>
+    <text x="386" y="252" class="diag-note" text-anchor="middle">ResNet-18 / ViT-S</text>
+    <path d="M450 220 L494 220" class="diag-arrow" marker-end="url(#arr)"/>
+    <rect x="498" y="164" width="110" height="112" rx="0" class="diag-box diag-shared"/>
+    <text x="553" y="206" class="diag-label" text-anchor="middle">MLP projector</text>
+    <text x="553" y="228" class="diag-math" text-anchor="middle">g<tspan baseline-shift="sub" font-size="11">&#952;</tspan></text>
+    <text x="553" y="252" class="diag-note" text-anchor="middle">training only</text>
+    <path d="M608 200 L648 128" class="diag-arrow diag-arrow-vn" marker-end="url(#arr)"/>
+    <path d="M608 240 L648 312" class="diag-arrow diag-arrow-sig" marker-end="url(#arr)"/>
+    <rect x="624" y="28" width="252" height="150" rx="0" class="diag-card diag-card-vn"/>
+    <text x="640" y="56" class="diag-card-title diag-vn-ink">VN objective (this note)</text>
+    <text x="640" y="84" class="diag-item">&#8467;&#8322;-normalize projector outputs</text>
+    <text x="640" y="108" class="diag-item">align matched views</text>
+    <text x="640" y="132" class="diag-item">maximize entropy S(&#961;)</text>
+    <g class="diag-glyph-vn">
+      <rect x="642" y="146" width="9" height="18"/>
+      <rect x="655" y="148" width="9" height="16"/>
+      <rect x="668" y="145" width="9" height="19"/>
+      <rect x="681" y="149" width="9" height="15"/>
+      <rect x="694" y="147" width="9" height="17"/>
+      <rect x="707" y="148" width="9" height="16"/>
+    </g>
+    <text x="730" y="160" class="diag-note">flat eigenvalues</text>
+    <rect x="624" y="262" width="252" height="150" rx="0" class="diag-card diag-card-sig"/>
+    <text x="640" y="290" class="diag-card-title diag-sig-ink">SIGReg (LeJEPA)</text>
+    <text x="640" y="318" class="diag-item">align matched raw views</text>
+    <text x="640" y="342" class="diag-item">project onto random 1-D slices</text>
+    <text x="640" y="366" class="diag-item">match each slice to N(0,&#8201;1)</text>
+    <path d="M642 400 q12 -26 24 -2 q6 12 12 0 q12 -24 24 2" class="diag-glyph-sig"/>
+    <text x="716" y="402" class="diag-note">Gaussian target</text>
+  </svg>
+  <figcaption><span class="fig-num">Figure 1.</span> The controlled swap. Everything left of the branch is identical between arms; each arm is tuned separately. VN flattens the eigenvalue spectrum of the normalized embeddings; SIGReg matches random 1-D projections of the raw embeddings to a Gaussian.</figcaption>
+</figure>
+<p>VN: stack the ℓ2-normalized projector outputs as rows of <span class="imath" data-tex="U"></span>, form the trace-normalized Gram matrix, maximize its entropy alongside view alignment<sup class="fn"><a href="#fn-2">‡</a></sup>:</p>
+<p class="equation" data-tex="\rho = \frac{UU^{\top}}{\operatorname{Tr}(UU^{\top})}, \qquad S(\rho) = -\operatorname{Tr}(\rho \log \rho) = -\sum_k \lambda_k \log \lambda_k"></p>
+<p class="equation" data-tex="\mathcal{L}_{\mathrm{VN}} = \mathbb{E}_{i&lt;j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}"></p>
+<ul>
+<li>Maximizing <span class="imath" data-tex="S(\rho)"></span> pushes the nonzero eigenvalues toward uniform.</li>
+<li>Collapse puts all spectral mass in one eigenvalue, so the entropy gradient opposes it directly.</li>
+<li><span class="imath" data-tex="\exp S(\rho)"></span> is the effective rank<a class="cite" href="#ref-4" title="Garrido, Q., Balestriero, R., Najman, L., and LeCun, Y. RankMe: Assessing the…">[4]</a>: how many dimensions the representation uses. It is the main diagnostic in the geometry section.</li>
+</ul>
+<p>SIGReg<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a> instead matches the raw embedding distribution to an isotropic Gaussian, testing random 1-D projections through characteristic functions:</p>
+<p class="equation" data-tex="\mathcal{L}_{\mathrm{SIGReg}} = (1 - \lambda)\, \mathcal{L}_{\mathrm{inv}} + \lambda \, T_{\mathrm{EP}}"></p>
+<p><span class="imath" data-tex="T_{\mathrm{EP}}"></span> is a sliced normality test (Epps–Pulley): draw random unit directions <span class="imath" data-tex="a"></span>, project the embeddings <span class="imath" data-tex="z_j"></span> onto each, and compare the projection's empirical characteristic function against the standard normal's:</p>
+<p class="equation" data-tex="T_{\mathrm{EP}} = \mathbb{E}_{a}\!\left[ \int \big|\, \hat{\varphi}_{a}(t) - e^{-t^{2}/2} \big|^{2}\, w(t)\, dt \right], \qquad \hat{\varphi}_{a}(t) = \tfrac{1}{n} \textstyle\sum_{j} e^{\, i t\, a^{\top} z_{j}}"></p>
+<p>The lower card of Figure 1 shows the picture: each direction gives a 1-D histogram of projections, and SIGReg penalizes its distance from <span class="imath" data-tex="N(0, 1)"></span>.</p>
+<p>Note that the VN constraint is in some sense "weaker." SIGReg specifies a target set of distributions while VN simply says that the spectral energy of the Gram matrix must be spread out. A VN win means the stronger target isn't needed in these settings, not that SIGReg's theory is wrong.</p>
+<div class="compare-wrap">
+  <table class="compare">
+    <thead><tr><th></th><th class="vn-head">VN entropy</th><th class="sig-head">SIGReg</th></tr></thead>
+    <tbody>
+      <tr><th>What is shaped</th><td>Eigenvalues of the trace-normalized Gram matrix</td><td>Distributions of random 1-D projections</td></tr>
+      <tr><th>Desired state</th><td>Flat nonzero spectrum: second-order isotropy</td><td>Isotropic Gaussian, beyond covariance</td></tr>
+      <tr><th>Information used</th><td>Second-order spectrum</td><td>Characteristic-function discrepancies</td></tr>
+      <tr><th>Implementation cost</th><td>Eigendecomposition per batch</td><td>Number and quality of random slices</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Figure 2 shows the mechanism: spread the vectors and the spectrum flattens, raising effective rank.</p>
+<figure class="fig fig-wide" id="fig-2">
+  <div class="demo-copy">
+    <label for="spread">Spectral spread <output id="spread-value">100%</output></label>
+    <input id="spread" type="range" min="0" max="100" value="100">
+  </div>
+  <svg id="spectrum" viewBox="0 0 680 410" role="img" aria-label="Interactive demonstration: representation vectors on a circle and their eigenvalue spectrum, with effective rank responding to spread" width="680" height="410"></svg>
+  <figcaption><span class="fig-num">Figure 2.</span> Toy spectrum. Nine unit vectors (left) and the eigenvalues of their Gram matrix (right). Spreading the vectors flattens the spectrum, raising effective rank from 1 toward 9. Moving the slider stops the animation.</figcaption>
+</figure>
+<p>Prior work: this is the I-VNE+<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a> / VNE<a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> objective family (<span class="imath" data-tex="UU^{\top}"></span> and the feature covariance share nonzero eigenvalues). Related second-order anti-collapse methods: whitening<a class="cite" href="#ref-5" title="Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. Whitening for Self-Sup…">[5]</a>, Barlow Twins<a class="cite" href="#ref-6" title="Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. Barlow Twins: Self-…">[6]</a>, VICReg<a class="cite" href="#ref-7" title="Bardes, A., Ponce, J., and LeCun, Y. VICReg: Variance-Invariance-Covariance R…">[7]</a>, dimensional-collapse analysis<a class="cite" href="#ref-8" title="Jing, L., Vincent, P., LeCun, Y., and Tian, Y. Understanding Dimensional Coll…">[8]</a>, maximum entropy coding<a class="cite" href="#ref-9" title="Liu, X., Wang, Z., Li, Y., and Wang, S. Self-Supervised Learning via Maximum …">[9]</a>, the Vendi score<a class="cite" href="#ref-10" title="Friedman, D. and Dieng, A. B. The Vendi Score: A Diversity Evaluation Metric …">[10]</a>, matrix information theory<a class="cite" href="#ref-11" title="Zhang, Y., Tan, Z., Yang, J., Huang, W., and Yuan, Y. Matrix Information Theo…">[11]</a>. VN trains on the rank diagnostic itself.</p>
+<p class="footnote" id="fn-2">‡ Backprop through <code>torch.linalg.eigvalsh</code> uses a closed-form backward, not the solver: Hellmann–Feynman gives <span class="imath" data-tex="\partial \lambda_i / \partial A = q_i q_i^{\top}"></span>, hence <span class="imath" data-tex="\partial L / \partial A = Q\, \mathrm{diag}(\partial L / \partial \lambda)\, Q^{\top}"></span>. Eigengap factors <span class="imath" data-tex="1/(\lambda_i - \lambda_j)"></span> only enter eigen<em>vector</em> derivatives, so a spectral function like <span class="imath" data-tex="S(\rho)"></span> stays differentiable at crossings; near-zero eigenvalues are clamped before the <span class="imath" data-tex="\log"></span>.</p>
+</section>
+
+<section id="faster">
+<h2>Faster</h2>
+<p>Setup: CIFAR-10 / ResNet-18, three seeds per arm, 120 epochs. Frozen checkpoints at 11 epochs, evaluated with a ridge probe and a parameter-free cosine kNN. Each arm tuned separately.</p>
+<figure class="fig fig-wide" id="fig-3">
+  <div class="fig-controls" role="group" aria-label="Learning-curve metric">
+    <button data-curve="ridge" class="active" aria-pressed="true">Ridge probe</button>
+    <button data-curve="knn" aria-pressed="false">kNN</button>
+  </div>
+  <svg id="curve-chart" viewBox="0 0 900 430" role="img" aria-label="Frozen accuracy over pretraining epochs for VN and SIGReg on CIFAR-10" width="900" height="430"></svg>
+  <figcaption><span class="fig-num">Figure 3.</span> Frozen accuracy vs pretraining epoch, CIFAR-10 / ResNet-18, mean of three seeds. Epoch-1 ridge: VN 58.0% vs 46.0%. VN passes SIGReg's final accuracy by epoch 20.</figcaption>
+</figure>
+<ul>
+<li>Epoch-1 ridge accuracy: VN 58.0 vs 46.0.</li>
+<li>VN passes SIGReg's final 120-epoch accuracy by epoch 20.</li>
+<li>All 24 paired threshold crossings favor VN: 3–6× in epochs, 2.15–4.62× in GPU seconds. A VN epoch costs ~31% more GPU time (the eigendecomposition).</li>
+</ul>
+<figure class="fig fig-wide" id="fig-4">
+  <div class="fig-controls" role="group" aria-label="Speedup measure">
+    <button data-measure="epochs" class="active" aria-pressed="true">Epochs</button>
+    <button data-measure="gpu" aria-pressed="false">GPU seconds</button>
+  </div>
+  <svg id="speedup-chart" viewBox="0 0 900 380" role="img" aria-label="Paired speedup of VN over SIGReg at each accuracy threshold, per seed" width="900" height="380"></svg>
+  <figcaption><span class="fig-num">Figure 4.</span> Speedup to each frozen-accuracy threshold, per seed (three dots per row). Epochs: all 24 crossings land in 3&ndash;6&times;. GPU seconds: 2.15&ndash;4.62&times; (a VN epoch costs ~31% more GPU time).</figcaption>
+</figure>
+<figure class="fig fig-wide" id="fig-5">
+  <div class="fig-controls" role="group" aria-label="Pareto metric">
+    <button data-pareto="ridge" class="active" aria-pressed="true">Ridge probe</button>
+    <button data-pareto="knn" aria-pressed="false">kNN</button>
+  </div>
+  <svg id="pareto-chart" viewBox="0 0 900 430" role="img" aria-label="Frozen accuracy against cumulative GPU seconds for VN and SIGReg, log time axis" width="900" height="430"></svg>
+  <figcaption><span class="fig-num">Figure 5.</span> Frozen accuracy vs cumulative GPU seconds (log scale), mean of three seeds. Dashed line: SIGReg's final accuracy (120 epochs, 4,781 GPU-s). VN crosses it near 1,059 GPU-s in the ridge view (3.0&times; less compute in the kNN view).</figcaption>
+</figure>
+<p>Caveat: all numbers are frozen-checkpoint evaluations. Online probes can behave differently; we don't report them.</p>
+</section>
+
+<section id="stronger">
+<h2>Stronger</h2>
+<p>Final frozen readouts (Figure 6):</p>
+<ul>
+<li>CIFAR-10: ridge 91.1 vs 86.0, linear probe 92.1 vs 87.8, kNN 88.9 vs 84.4.</li>
+<li>CIFAR-100 transfer: kNN 39.0 vs 32.1, probe 46.0 vs 41.7.</li>
+<li>Imagenette / ViT-S: ridge 86.2 vs 73.1; both CIFAR-100 transfer readouts also higher.</li>
+</ul>
+<figure class="fig fig-wide" id="fig-6">
+  <div class="fig-controls" role="group" aria-label="Image architecture">
+    <button data-model="ResNet-18" class="active" aria-pressed="true">CIFAR-10 &middot; ResNet-18</button>
+    <button data-model="ViT-S" aria-pressed="false">Imagenette &middot; ViT-S</button>
+  </div>
+  <div id="result-bars" class="result-bars" aria-live="polite"></div>
+  <figcaption><span class="fig-num">Figure 6.</span> Final frozen readouts, mean of three seeds per arm. VN is higher on all eight image readouts; the parameter-free kNN agrees with the learned probes.</figcaption>
+</figure>
+<p>Non-image screens (Table 1): VN wins the main readout in all three domains; SIGReg wins kNN on CoverType and Speech Commands. Minimal tuning, one seed for CoverType.</p>
+<figure class="fig table-fig" id="table-1">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Domain</th><th>Readout</th><th class="num">VN</th><th class="num">SIGReg</th><th class="num">VN kNN</th><th class="num">SIGReg kNN</th></tr></thead>
+      <tbody id="modality-rows"></tbody>
+    </table>
+  </div>
+  <figcaption><span class="fig-num">Table 1.</span> Screens outside images, values &times;100, bold = higher arm. Main readout: linear probe (CoverType) or frozen accuracy (Speech Commands, UCF101). CoverType is one seed; the others are three.</figcaption>
+</figure>
+</section>
+
+<section id="geometry">
+<h2>Geometry</h2>
+<figure class="fig fig-wide" id="fig-7">
+  <div class="fig-controls geometry-controls">
+    <div role="group" aria-label="Displayed classes">
+      <button data-view="focus" class="active" aria-pressed="true">3 classes</button>
+      <button data-view="all" aria-pressed="false">All 10</button>
+    </div>
+    <div role="group" aria-label="Checkpoint seed">
+      <button data-seed="0" class="active" aria-pressed="true">Seed 0</button>
+      <button data-seed="1" aria-pressed="false">Seed 1</button>
+      <button data-seed="2" aria-pressed="false">Seed 2</button>
+    </div>
+  </div>
+  <div class="pca-grid">
+    <figure>
+      <figcaption class="panel-title"><b class="sig-ink">SIGReg</b><span>66.3% full-space 1-NN</span></figcaption>
+      <svg id="pca-sigreg" viewBox="0 0 520 440" role="img" aria-label="Measured PCA of SIGReg frozen features, colored by CIFAR-10 class" width="520" height="440"></svg>
+    </figure>
+    <figure>
+      <figcaption class="panel-title"><b class="vn-ink">VN</b><span>72.7% full-space 1-NN</span></figcaption>
+      <svg id="pca-vn" viewBox="0 0 520 440" role="img" aria-label="Measured PCA of VN frozen features, colored by CIFAR-10 class" width="520" height="440"></svg>
+    </figure>
+  </div>
+  <div id="class-legend" class="legend" aria-label="Displayed CIFAR-10 classes"></div>
+  <figcaption><span class="fig-num">Figure 7.</span> Measured 2-D PCA of frozen backbone features (1,024 held-out CIFAR-10 images per panel, PCA fitted before class filtering). Full-space 1-NN: VN 72.7% vs 66.3%, with less variance in the top two components (8.8% vs 12.8%).</figcaption>
+</figure>
+<p>Measured PCA of frozen backbone features (Figure 7):</p>
+<ul>
+<li>Full-space 1-NN: VN 72.7 vs 66.3.</li>
+<li>VN's top two components explain less variance (8.8% vs 12.8%): the information sits in more dimensions, so 2-D plots undersell it.</li>
+</ul>
+<p>Projector spectra from a separate audit (Figure 8a, 1,024 test images): VN effective rank 326.4 ± 2.3 of 512; SIGReg 38.9 ± 0.3.</p>
+<figure class="fig fig-wide" id="fig-8">
+  <div class="fig-controls" role="group" aria-label="Backbone rank definition (panel b)">
+    <button data-rank="eff_rank" class="active" aria-pressed="true">Raw features</button>
+    <button data-rank="norm_eff_rank" aria-pressed="false">&#8467;&#8322;-normalized</button>
+  </div>
+  <div class="fig-panels">
+    <svg id="eigenspectrum-chart" viewBox="0 0 460 380" role="img" aria-label="Full 512-eigenvalue spectra of VN and SIGReg projector outputs, log scale" width="460" height="380"></svg>
+    <svg id="rank-chart" viewBox="0 0 460 380" role="img" aria-label="Effective rank of frozen backbone features over pretraining epochs for VN and SIGReg" width="460" height="380"></svg>
+  </div>
+  <figcaption><span class="fig-num">Figure 8.</span> <b>(a)</b> Eigenvalue spectrum of the density matrix over <em>projector</em> outputs (1,024 test images, seed mean, log scale). <b>(b)</b> Effective rank of frozen <em>backbone</em> features across training &mdash; a different substrate. Raw: SIGReg ~4, VN 163; &#8467;&#8322;-normalized: SIGReg 77, VN 178. The toggle switches panel&nbsp;b.</figcaption>
+</figure>
+<p>Panel b tracks backbone effective rank during training, under two definitions:</p>
+<ul>
+<li>Raw covariance: SIGReg falls to ~4 while its accuracy rises (a few directions carry nearly all variance); VN grows to 163.</li>
+<li>ℓ2-normalized features first: SIGReg 77, VN 178.</li>
+</ul>
+<p>Both are shown because they disagree about SIGReg. Either way VN is much higher-rank. This is correlation with frozen accuracy, not a causal claim.</p>
+</section>
+
+<section id="discussion">
+<h2>Discussion</h2>
+<p>Why wasn't this already known? Mostly chronology: I-VNE+/VNE (2022–23)<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a><a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> predate SIGReg (Nov 2025)<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a>, and LeJEPA doesn't cite VNE. Beyond timing, VNE's ImageNet-1k result was mid-table (72.1 vs 74.3 for BYOL<a class="cite" href="#ref-12" title="Grill, J.-B., et al. Bootstrap Your Own Latent: A New Approach to Self-Superv…">[12]</a>, 75.3 for SwAV<a class="cite" href="#ref-13" title="Caron, M., Misra, I., Mairal, J., Goyal, P., Bojanowski, P., and Joulin, A. U…">[13]</a>), the entropy sign is task-dependent (VNE also reports settings where reducing entropy helps), and a spectral loss needs an eigendecomposition where SIGReg is linear-time and distributed-friendly. SSL papers also report endpoint accuracy at fixed budgets, so time-to-quality — where VN's advantage is largest — mostly went unmeasured.</p>
+<p>This note does not establish superiority across domains, scales, batch sizes, or distributed regimes (the largest run is a ViT-S on Imagenette). It does not make spectrum matching equivalent to Gaussian matching, and the objective itself is I-VNE+/VNE's, not ours. Whether the eigendecomposition stays cheap and stable at LeJEPA scale is the next experiment.</p>
+<p>What holds: under matched, separately tuned protocols, swapping SIGReg for VN entropy trains 3–6× faster and produces better frozen representations in both image settings tested.</p>
+</section>
+
+<section id="appendix">
+<h2>Appendix</h2>
+<p><strong>Protocol.</strong> CIFAR-10 / ResNet-18: 120 epochs, batch 512, three seeds per arm, two global and six local crops, frozen evaluation at 11 checkpoints (ridge, full linear probe, cosine kNN-20, CIFAR-100 transfer probes at selected checkpoints). Imagenette / ViT-S: same conventions, three seeds. Tuned settings: SIGReg lr 0.001, λ 0.02; VN lr 0.01. GPU seconds measured per epoch on the training device.</p>
+<p><strong>Projector ablation (the "naked" in the title).</strong> VN keeps training with the MLP projector removed — the loss runs directly on backbone features. Quality drops though (Figure 9): ~4 points in-domain (p100 85.9 vs 90.2, kNN 83.1 vs 87.1) and far more on transfer (CIFAR-100 kNN 36.3 vs 48.8, probe 42.6 vs 58.2). The projector looks like part of the generalizing substrate, not an artifact, so it stays in the recipe for both arms.</p>
+<figure class="fig" id="fig-9">
+  <div id="naked-bars" class="result-bars" aria-live="polite"></div>
+  <figcaption><span class="fig-num">Figure 9.</span> Naked VN vs the standard recipe, CIFAR-10 / ResNet-18 at 40 epochs, mean of two seeds. Dropping the training-time MLP projector costs ~4 points in-domain and 12.5&ndash;15.6 points on CIFAR-100 transfer.</figcaption>
+</figure>
+<p><strong>Data.</strong> Every number and figure on this page is read from <code>data/results.json</code>, generated from the committed per-run CSVs. The build fails if headline claims drift from the raw data.</p>
+<details class="provenance">
+  <summary>Source files and SHA-256 checksums</summary>
+  <div id="provenance"></div>
+</details>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ol class="references">
+<li id="ref-1">Balestriero, R. and LeCun, Y. <a href="https://arxiv.org/abs/2511.08544">LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics</a>. arXiv:2511.08544, 2025.</li>
+<li id="ref-2">Kim, J. and Rhee, W. <a href="https://openreview.net/forum?id=J7FaSJw-xCM">Mutual Information Estimation as a Difference of Entropies for Unsupervised Representation Learning</a> (I-VNE+). OpenReview, 2022 (withdrawn ICLR submission).</li>
+<li id="ref-3">Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Kim_VNE_An_Effective_Method_for_Improving_Deep_Representation_by_Manipulating_CVPR_2023_paper.html">VNE: An Effective Method for Improving Deep Representation by Manipulating Eigenvalue Distribution</a>. CVPR 2023. <a href="https://github.com/jaeill/CVPR23-VNE">Code</a>.</li>
+<li id="ref-4">Garrido, Q., Balestriero, R., Najman, L., and LeCun, Y. <a href="https://arxiv.org/abs/2210.02885">RankMe: Assessing the Downstream Performance of Pretrained Self-Supervised Representations by Their Rank</a>. ICML 2023.</li>
+<li id="ref-5">Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. <a href="https://proceedings.mlr.press/v139/ermolov21a.html">Whitening for Self-Supervised Representation Learning</a>. ICML 2021.</li>
+<li id="ref-6">Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. <a href="https://proceedings.mlr.press/v139/zbontar21a.html">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a>. ICML 2021.</li>
+<li id="ref-7">Bardes, A., Ponce, J., and LeCun, Y. <a href="https://openreview.net/forum?id=xm6YD62D1Ub">VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning</a>. ICLR 2022.</li>
+<li id="ref-8">Jing, L., Vincent, P., LeCun, Y., and Tian, Y. <a href="https://arxiv.org/abs/2110.09348">Understanding Dimensional Collapse in Contrastive Self-Supervised Learning</a>. ICLR 2022.</li>
+<li id="ref-9">Liu, X., Wang, Z., Li, Y., and Wang, S. <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/dc709714c52b35f2f34aca2a92b06bc8-Abstract-Conference.html">Self-Supervised Learning via Maximum Entropy Coding</a>. NeurIPS 2022.</li>
+<li id="ref-10">Friedman, D. and Dieng, A.&nbsp;B. <a href="https://arxiv.org/abs/2210.02410">The Vendi Score: A Diversity Evaluation Metric for Machine Learning</a>. TMLR 2023.</li>
+<li id="ref-11">Zhang, Y., Tan, Z., Yang, J., Huang, W., and Yuan, Y. <a href="https://arxiv.org/abs/2305.17326">Matrix Information Theory for Self-Supervised Learning</a>. arXiv:2305.17326, 2023.</li>
+<li id="ref-12">Grill, J.-B., et&nbsp;al. <a href="https://arxiv.org/abs/2006.07733">Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning</a>. NeurIPS 2020.</li>
+<li id="ref-13">Caron, M., Misra, I., Mairal, J., Goyal, P., Bojanowski, P., and Joulin, A. <a href="https://arxiv.org/abs/2006.09882">Unsupervised Learning of Visual Features by Contrasting Cluster Assignments</a>. NeurIPS 2020.</li>
+<li id="ref-14">LeCun, Y. <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a>. OpenReview, 2022.</li>
+<li id="ref-15">Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., LeCun, Y., and Ballas, N. <a href="https://arxiv.org/abs/2301.08243">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</a> (I-JEPA). CVPR 2023.</li>
+<li id="ref-16">Kuang, Y., Dagade, Y., Rudner, T.&nbsp;G.&nbsp;J., Balestriero, R., and LeCun, Y. <a href="https://arxiv.org/abs/2602.01456">Rectified LpJEPA: Joint-Embedding Predictive Architectures with Sparse and Maximum-Entropy Representations</a>. arXiv:2602.01456, 2026.</li>
+</ol>
+</section>
+    </article>
+  </main>
+
+  <footer>
+    <span class="wordmark"><i>Tear</i> Labs Research</span>
+    <a href="#main">Back to top</a>
+  </footer>
+  <div class="footer-scene" aria-hidden="true">
+    <div class="scene-sea"></div>
+    <div class="scene-grass"></div>
+    <img class="scene-bot" src="assets/tearbot.svg" alt="">
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

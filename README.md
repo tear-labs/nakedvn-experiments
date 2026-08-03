@@ -32,6 +32,20 @@ The objective implementations live in `Exp1/experiment.py`
 (`_loss_nakedvn_avgfree`, `_normalized_vn_entropy`, `_loss_sigreg`) for images
 and in each modality folder's `objectives.py` for tabular/audio/video.
 
+`article/` holds the full source of the research note itself: the Markdown
+copy, the interactive figures, and the build pipeline that regenerates
+`article/data/results.json` directly from the committed CSVs under
+`experiments/` (recording their SHA-256 digests, and failing if any headline
+claim drifts from the raw data). See [article/README.md](article/README.md)
+for build/serve instructions:
+
+```bash
+uv run --extra story python article/scripts/build_data.py   # CSVs -> results.json
+uv run --extra story python article/scripts/build_site.py   # src/ -> index.html
+uv run --extra story python article/scripts/test_site.py    # audit both
+article/serve.sh                                            # dev server on :8000
+```
+
 ## Setup
 
 Dependencies are managed with [uv](https://docs.astral.sh/uv/):
@@ -64,6 +78,10 @@ Third-party code:
   `experiments/Exp19--imagenette-vit-gpu-pipeline/upstream/stable-pretraining/`
   with its own LICENSE; `Exp19/verify_provenance.py` pins the SHA-256 of the
   files the experiment depends on.
+- **KaTeX 0.16.11** (MIT) is vendored at `article/assets/vendor/katex/` so the
+  article renders math with no CDN requests, and the **Space Mono** and
+  **Pixelify Sans** typefaces (SIL Open Font License) are vendored at
+  `article/assets/vendor/fonts/`.
 
 ## Reproducing
 

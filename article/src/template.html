@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta property="og:title" content="{{og_title}}">
+  <meta property="og:description" content="{{og_description}}">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/og.png">
+  <link rel="icon" type="image/svg+xml" href="assets/tearbot.svg">
+  <meta name="theme-color" content="#F3F1EE">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/vendor/katex/katex.min.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="https://tearlabs.ai/" aria-label="Tear Labs home">
+      <img class="brand-bot" src="assets/tearbot.svg" alt="">
+      <span class="wordmark"><i>Tear</i> Labs</span>
+    </a>
+    <span class="thread">Research Notes</span>
+  </header>
+
+  <div class="hero-scene" aria-hidden="true">
+    <svg class="hero-sun" viewBox="0 0 64 64" shape-rendering="crispEdges" width="64" height="64">
+      <rect x="28" y="0" width="8" height="4" fill="#FCE070"/>
+      <rect x="28" y="60" width="8" height="4" fill="#FCE070"/>
+      <rect x="0" y="28" width="4" height="8" fill="#FCE070"/>
+      <rect x="60" y="28" width="4" height="8" fill="#FCE070"/>
+      <rect x="8" y="8" width="4" height="4" fill="#FCE070"/>
+      <rect x="52" y="8" width="4" height="4" fill="#FCE070"/>
+      <rect x="8" y="52" width="4" height="4" fill="#FCE070"/>
+      <rect x="52" y="52" width="4" height="4" fill="#FCE070"/>
+      <rect x="24" y="12" width="16" height="4" fill="#0A0008"/>
+      <rect x="16" y="16" width="32" height="4" fill="#0A0008"/>
+      <rect x="12" y="20" width="40" height="24" fill="#0A0008"/>
+      <rect x="16" y="44" width="32" height="4" fill="#0A0008"/>
+      <rect x="24" y="48" width="16" height="4" fill="#0A0008"/>
+      <rect x="24" y="16" width="16" height="4" fill="#FCE070"/>
+      <rect x="20" y="20" width="24" height="4" fill="#FCE070"/>
+      <rect x="16" y="24" width="32" height="16" fill="#FCE070"/>
+      <rect x="20" y="40" width="24" height="4" fill="#FCE070"/>
+      <rect x="24" y="44" width="16" height="4" fill="#FCE070"/>
+      <rect x="24" y="24" width="4" height="4" fill="#FCFCFC"/>
+    </svg>
+    <svg class="hero-cloud hero-cloud-a" viewBox="0 0 64 24" shape-rendering="crispEdges" width="64" height="24">
+      <rect x="16" y="0" width="32" height="4" fill="#384878"/>
+      <rect x="8" y="4" width="48" height="4" fill="#384878"/>
+      <rect x="0" y="8" width="64" height="12" fill="#384878"/>
+      <rect x="20" y="4" width="24" height="4" fill="#FCFCFC"/>
+      <rect x="12" y="8" width="40" height="4" fill="#FCFCFC"/>
+      <rect x="4" y="12" width="56" height="4" fill="#FCFCFC"/>
+      <rect x="8" y="16" width="48" height="4" fill="#7D9EFF"/>
+    </svg>
+    <svg class="hero-cloud hero-cloud-b" viewBox="0 0 64 24" shape-rendering="crispEdges" width="64" height="24">
+      <rect x="16" y="0" width="32" height="4" fill="#384878"/>
+      <rect x="8" y="4" width="48" height="4" fill="#384878"/>
+      <rect x="0" y="8" width="64" height="12" fill="#384878"/>
+      <rect x="20" y="4" width="24" height="4" fill="#FCFCFC"/>
+      <rect x="12" y="8" width="40" height="4" fill="#FCFCFC"/>
+      <rect x="4" y="12" width="56" height="4" fill="#FCFCFC"/>
+      <rect x="8" y="16" width="48" height="4" fill="#7D9EFF"/>
+    </svg>
+    <svg class="hero-cloud hero-cloud-c" viewBox="0 0 64 24" shape-rendering="crispEdges" width="64" height="24">
+      <rect x="16" y="0" width="32" height="4" fill="#384878"/>
+      <rect x="8" y="4" width="48" height="4" fill="#384878"/>
+      <rect x="0" y="8" width="64" height="12" fill="#384878"/>
+      <rect x="20" y="4" width="24" height="4" fill="#FCFCFC"/>
+      <rect x="12" y="8" width="40" height="4" fill="#FCFCFC"/>
+      <rect x="4" y="12" width="56" height="4" fill="#FCFCFC"/>
+      <rect x="8" y="16" width="48" height="4" fill="#7D9EFF"/>
+    </svg>
+    <svg class="hero-bird hero-bird-a" viewBox="0 0 16 8" shape-rendering="crispEdges" width="16" height="8">
+      <rect x="0" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="10" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="4" y="2" width="8" height="2" fill="#202040"/>
+    </svg>
+    <svg class="hero-bird hero-bird-b" viewBox="0 0 16 8" shape-rendering="crispEdges" width="16" height="8">
+      <rect x="0" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="10" y="0" width="6" height="2" fill="#202040"/>
+      <rect x="4" y="2" width="8" height="2" fill="#202040"/>
+    </svg>
+  </div>
+
+  <main id="main">
+    <article>
+{{article}}
+    </article>
+  </main>
+
+  <footer>
+    <span class="wordmark"><i>Tear</i> Labs Research</span>
+    <a href="#main">Back to top</a>
+  </footer>
+  <div class="footer-scene" aria-hidden="true">
+    <div class="scene-sea"></div>
+    <div class="scene-grass"></div>
+    <img class="scene-bot" src="assets/tearbot.svg" alt="">
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!-- fragment: toc -->
+<nav class="toc" aria-label="Contents">
+  <a href="#introduction">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="14" y="18" width="66" height="4" rx="0" class="t-line"/>
+      <rect x="14" y="30" width="88" height="4" rx="0" class="t-line"/>
+      <rect x="14" y="42" width="76" height="4" rx="0" class="t-line"/>
+      <rect x="14" y="54" width="52" height="4" rx="0" class="t-line"/>
+      <circle cx="98" cy="20" r="7" class="t-vn"/>
+    </svg>
+    <span>Introduction</span>
+  </a>
+  <a href="#objective">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="10" y="30" width="26" height="20" rx="0" class="t-box"/>
+      <path d="M40 40 h14 M54 40 l16 -18 M54 40 l16 18" class="t-edge"/>
+      <rect x="72" y="10" width="38" height="22" rx="0" class="t-vn-box"/>
+      <rect x="72" y="48" width="38" height="22" rx="0" class="t-sig-box"/>
+    </svg>
+    <span>The objective</span>
+  </a>
+  <a href="#faster">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <polyline points="12,66 36,34 62,24 108,16" class="t-vn-line"/>
+      <polyline points="12,70 36,56 62,48 108,40" class="t-sig-line"/>
+    </svg>
+    <span>Faster to quality</span>
+  </a>
+  <a href="#stronger">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="16" y="38" width="9" height="32" class="t-vn"/>
+      <rect x="27" y="48" width="9" height="22" class="t-sig"/>
+      <rect x="52" y="30" width="9" height="40" class="t-vn"/>
+      <rect x="63" y="44" width="9" height="26" class="t-sig"/>
+      <rect x="88" y="24" width="9" height="46" class="t-vn"/>
+      <rect x="99" y="40" width="9" height="30" class="t-sig"/>
+    </svg>
+    <span>Stronger readouts</span>
+  </a>
+  <a href="#geometry">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <circle cx="30" cy="26" r="4" class="t-vn"/><circle cx="42" cy="20" r="4" class="t-vn"/>
+      <circle cx="38" cy="34" r="4" class="t-vn"/><circle cx="26" cy="38" r="4" class="t-vn"/>
+      <circle cx="48" cy="28" r="4" class="t-vn"/>
+      <circle cx="78" cy="52" r="4" class="t-sig"/><circle cx="90" cy="46" r="4" class="t-sig"/>
+      <circle cx="86" cy="60" r="4" class="t-sig"/><circle cx="74" cy="62" r="4" class="t-sig"/>
+      <circle cx="96" cy="56" r="4" class="t-sig"/>
+    </svg>
+    <span>Geometry</span>
+  </a>
+  <a href="#discussion">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <path d="M12 44 H108" class="t-edge"/>
+      <circle cx="30" cy="44" r="6" class="t-box"/>
+      <circle cx="68" cy="44" r="6" class="t-sig"/>
+      <circle cx="98" cy="44" r="6" class="t-vn"/>
+    </svg>
+    <span>Discussion</span>
+  </a>
+  <a href="#appendix">
+    <svg viewBox="0 0 120 80" aria-hidden="true" width="120" height="80">
+      <rect x="16" y="20" width="8" height="8" class="t-vn"/>
+      <rect x="32" y="22" width="72" height="4" rx="0" class="t-line"/>
+      <rect x="16" y="38" width="8" height="8" class="t-vn"/>
+      <rect x="32" y="40" width="60" height="4" rx="0" class="t-line"/>
+      <rect x="16" y="56" width="8" height="8" class="t-vn"/>
+      <rect x="32" y="58" width="66" height="4" rx="0" class="t-line"/>
+    </svg>
+    <span>Appendix</span>
+  </a>
+</nav>
+<!-- fragment: fig-1 -->
+<figure class="fig fig-wide" id="fig-1">
+  <svg viewBox="0 0 900 440" role="img" aria-label="Pipeline diagram: two augmented views pass through a shared encoder and MLP projector, then either the VN objective (normalize, align views, maximize spectral entropy) or SIGReg (align raw views, match random one-dimensional slices to a Gaussian)" width="900" height="440">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="diag-arrowhead"/>
+      </marker>
+    </defs>
+    <rect x="24" y="175" width="92" height="90" rx="0" class="diag-box"/>
+    <text x="70" y="215" class="diag-label" text-anchor="middle">image</text>
+    <text x="70" y="236" class="diag-math" text-anchor="middle">x</text>
+    <path d="M116 205 L158 160" class="diag-arrow" marker-end="url(#arr)"/>
+    <path d="M116 235 L158 280" class="diag-arrow" marker-end="url(#arr)"/>
+    <text x="126" y="214" class="diag-note">augment</text>
+    <rect x="162" y="128" width="104" height="56" rx="0" class="diag-box"/>
+    <text x="214" y="152" class="diag-label" text-anchor="middle">view</text>
+    <text x="214" y="172" class="diag-math" text-anchor="middle">v&#8321;</text>
+    <rect x="162" y="256" width="104" height="56" rx="0" class="diag-box"/>
+    <text x="214" y="280" class="diag-label" text-anchor="middle">view</text>
+    <text x="214" y="300" class="diag-math" text-anchor="middle">v&#8322;</text>
+    <path d="M266 156 L318 196" class="diag-arrow" marker-end="url(#arr)"/>
+    <path d="M266 284 L318 244" class="diag-arrow" marker-end="url(#arr)"/>
+    <rect x="322" y="164" width="128" height="112" rx="0" class="diag-box diag-shared"/>
+    <text x="386" y="206" class="diag-label" text-anchor="middle">shared encoder</text>
+    <text x="386" y="228" class="diag-math" text-anchor="middle">f<tspan baseline-shift="sub" font-size="11">&#952;</tspan></text>
+    <text x="386" y="252" class="diag-note" text-anchor="middle">ResNet-18 / ViT-S</text>
+    <path d="M450 220 L494 220" class="diag-arrow" marker-end="url(#arr)"/>
+    <rect x="498" y="164" width="110" height="112" rx="0" class="diag-box diag-shared"/>
+    <text x="553" y="206" class="diag-label" text-anchor="middle">MLP projector</text>
+    <text x="553" y="228" class="diag-math" text-anchor="middle">g<tspan baseline-shift="sub" font-size="11">&#952;</tspan></text>
+    <text x="553" y="252" class="diag-note" text-anchor="middle">training only</text>
+    <path d="M608 200 L648 128" class="diag-arrow diag-arrow-vn" marker-end="url(#arr)"/>
+    <path d="M608 240 L648 312" class="diag-arrow diag-arrow-sig" marker-end="url(#arr)"/>
+    <rect x="624" y="28" width="252" height="150" rx="0" class="diag-card diag-card-vn"/>
+    <text x="640" y="56" class="diag-card-title diag-vn-ink">VN objective (this note)</text>
+    <text x="640" y="84" class="diag-item">&#8467;&#8322;-normalize projector outputs</text>
+    <text x="640" y="108" class="diag-item">align matched views</text>
+    <text x="640" y="132" class="diag-item">maximize entropy S(&#961;)</text>
+    <g class="diag-glyph-vn">
+      <rect x="642" y="146" width="9" height="18"/>
+      <rect x="655" y="148" width="9" height="16"/>
+      <rect x="668" y="145" width="9" height="19"/>
+      <rect x="681" y="149" width="9" height="15"/>
+      <rect x="694" y="147" width="9" height="17"/>
+      <rect x="707" y="148" width="9" height="16"/>
+    </g>
+    <text x="730" y="160" class="diag-note">flat eigenvalues</text>
+    <rect x="624" y="262" width="252" height="150" rx="0" class="diag-card diag-card-sig"/>
+    <text x="640" y="290" class="diag-card-title diag-sig-ink">SIGReg (LeJEPA)</text>
+    <text x="640" y="318" class="diag-item">align matched raw views</text>
+    <text x="640" y="342" class="diag-item">project onto random 1-D slices</text>
+    <text x="640" y="366" class="diag-item">match each slice to N(0,&#8201;1)</text>
+    <path d="M642 400 q12 -26 24 -2 q6 12 12 0 q12 -24 24 2" class="diag-glyph-sig"/>
+    <text x="716" y="402" class="diag-note">Gaussian target</text>
+  </svg>
+  <figcaption><span class="fig-num">Figure 1.</span> The controlled swap. Everything left of the branch is identical between arms; each arm is tuned separately. VN flattens the eigenvalue spectrum of the normalized embeddings; SIGReg matches random 1-D projections of the raw embeddings to a Gaussian.</figcaption>
+</figure>
+<!-- fragment: fig-2 -->
+<figure class="fig fig-wide" id="fig-2">
+  <div class="demo-copy">
+    <label for="spread">Spectral spread <output id="spread-value">100%</output></label>
+    <input id="spread" type="range" min="0" max="100" value="100">
+  </div>
+  <svg id="spectrum" viewBox="0 0 680 410" role="img" aria-label="Interactive demonstration: representation vectors on a circle and their eigenvalue spectrum, with effective rank responding to spread" width="680" height="410"></svg>
+  <figcaption><span class="fig-num">Figure 2.</span> Toy spectrum. Nine unit vectors (left) and the eigenvalues of their Gram matrix (right). Spreading the vectors flattens the spectrum, raising effective rank from 1 toward 9. Moving the slider stops the animation.</figcaption>
+</figure>
+<!-- fragment: fig-3 -->
+<figure class="fig fig-wide" id="fig-3">
+  <div class="fig-controls" role="group" aria-label="Learning-curve metric">
+    <button data-curve="ridge" class="active" aria-pressed="true">Ridge probe</button>
+    <button data-curve="knn" aria-pressed="false">kNN</button>
+  </div>
+  <svg id="curve-chart" viewBox="0 0 900 430" role="img" aria-label="Frozen accuracy over pretraining epochs for VN and SIGReg on CIFAR-10" width="900" height="430"></svg>
+  <figcaption><span class="fig-num">Figure 3.</span> Frozen accuracy vs pretraining epoch, CIFAR-10 / ResNet-18, mean of three seeds. Epoch-1 ridge: VN 58.0% vs 46.0%. VN passes SIGReg's final accuracy by epoch 20.</figcaption>
+</figure>
+<!-- fragment: fig-4 -->
+<figure class="fig fig-wide" id="fig-4">
+  <div class="fig-controls" role="group" aria-label="Speedup measure">
+    <button data-measure="epochs" class="active" aria-pressed="true">Epochs</button>
+    <button data-measure="gpu" aria-pressed="false">GPU seconds</button>
+  </div>
+  <svg id="speedup-chart" viewBox="0 0 900 380" role="img" aria-label="Paired speedup of VN over SIGReg at each accuracy threshold, per seed" width="900" height="380"></svg>
+  <figcaption><span class="fig-num">Figure 4.</span> Speedup to each frozen-accuracy threshold, per seed (three dots per row). Epochs: all 24 crossings land in 3&ndash;6&times;. GPU seconds: 2.15&ndash;4.62&times; (a VN epoch costs ~31% more GPU time).</figcaption>
+</figure>
+<!-- fragment: fig-5 -->
+<figure class="fig fig-wide" id="fig-5">
+  <div class="fig-controls" role="group" aria-label="Pareto metric">
+    <button data-pareto="ridge" class="active" aria-pressed="true">Ridge probe</button>
+    <button data-pareto="knn" aria-pressed="false">kNN</button>
+  </div>
+  <svg id="pareto-chart" viewBox="0 0 900 430" role="img" aria-label="Frozen accuracy against cumulative GPU seconds for VN and SIGReg, log time axis" width="900" height="430"></svg>
+  <figcaption><span class="fig-num">Figure 5.</span> Frozen accuracy vs cumulative GPU seconds (log scale), mean of three seeds. Dashed line: SIGReg's final accuracy (120 epochs, 4,781 GPU-s). VN crosses it near 1,059 GPU-s in the ridge view (3.0&times; less compute in the kNN view).</figcaption>
+</figure>
+<!-- fragment: fig-6 -->
+<figure class="fig fig-wide" id="fig-6">
+  <div class="fig-controls" role="group" aria-label="Image architecture">
+    <button data-model="ResNet-18" class="active" aria-pressed="true">CIFAR-10 &middot; ResNet-18</button>
+    <button data-model="ViT-S" aria-pressed="false">Imagenette &middot; ViT-S</button>
+  </div>
+  <div id="result-bars" class="result-bars" aria-live="polite"></div>
+  <figcaption><span class="fig-num">Figure 6.</span> Final frozen readouts, mean of three seeds per arm. VN is higher on all eight image readouts; the parameter-free kNN agrees with the learned probes.</figcaption>
+</figure>
+<!-- fragment: table-1 -->
+<figure class="fig table-fig" id="table-1">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Domain</th><th>Readout</th><th class="num">VN</th><th class="num">SIGReg</th><th class="num">VN kNN</th><th class="num">SIGReg kNN</th></tr></thead>
+      <tbody id="modality-rows"></tbody>
+    </table>
+  </div>
+  <figcaption><span class="fig-num">Table 1.</span> Screens outside images, values &times;100, bold = higher arm. Main readout: linear probe (CoverType) or frozen accuracy (Speech Commands, UCF101). CoverType is one seed; the others are three.</figcaption>
+</figure>
+<!-- fragment: fig-7 -->
+<figure class="fig fig-wide" id="fig-7">
+  <div class="fig-controls geometry-controls">
+    <div role="group" aria-label="Displayed classes">
+      <button data-view="focus" class="active" aria-pressed="true">3 classes</button>
+      <button data-view="all" aria-pressed="false">All 10</button>
+    </div>
+    <div role="group" aria-label="Checkpoint seed">
+      <button data-seed="0" class="active" aria-pressed="true">Seed 0</button>
+      <button data-seed="1" aria-pressed="false">Seed 1</button>
+      <button data-seed="2" aria-pressed="false">Seed 2</button>
+    </div>
+  </div>
+  <div class="pca-grid">
+    <figure>
+      <figcaption class="panel-title"><b class="sig-ink">SIGReg</b><span>66.3% full-space 1-NN</span></figcaption>
+      <svg id="pca-sigreg" viewBox="0 0 520 440" role="img" aria-label="Measured PCA of SIGReg frozen features, colored by CIFAR-10 class" width="520" height="440"></svg>
+    </figure>
+    <figure>
+      <figcaption class="panel-title"><b class="vn-ink">VN</b><span>72.7% full-space 1-NN</span></figcaption>
+      <svg id="pca-vn" viewBox="0 0 520 440" role="img" aria-label="Measured PCA of VN frozen features, colored by CIFAR-10 class" width="520" height="440"></svg>
+    </figure>
+  </div>
+  <div id="class-legend" class="legend" aria-label="Displayed CIFAR-10 classes"></div>
+  <figcaption><span class="fig-num">Figure 7.</span> Measured 2-D PCA of frozen backbone features (1,024 held-out CIFAR-10 images per panel, PCA fitted before class filtering). Full-space 1-NN: VN 72.7% vs 66.3%, with less variance in the top two components (8.8% vs 12.8%).</figcaption>
+</figure>
+<!-- fragment: fig-8 -->
+<figure class="fig fig-wide" id="fig-8">
+  <div class="fig-controls" role="group" aria-label="Backbone rank definition (panel b)">
+    <button data-rank="eff_rank" class="active" aria-pressed="true">Raw features</button>
+    <button data-rank="norm_eff_rank" aria-pressed="false">&#8467;&#8322;-normalized</button>
+  </div>
+  <div class="fig-panels">
+    <svg id="eigenspectrum-chart" viewBox="0 0 460 380" role="img" aria-label="Full 512-eigenvalue spectra of VN and SIGReg projector outputs, log scale" width="460" height="380"></svg>
+    <svg id="rank-chart" viewBox="0 0 460 380" role="img" aria-label="Effective rank of frozen backbone features over pretraining epochs for VN and SIGReg" width="460" height="380"></svg>
+  </div>
+  <figcaption><span class="fig-num">Figure 8.</span> <b>(a)</b> Eigenvalue spectrum of the density matrix over <em>projector</em> outputs (1,024 test images, seed mean, log scale). <b>(b)</b> Effective rank of frozen <em>backbone</em> features across training &mdash; a different substrate. Raw: SIGReg ~4, VN 163; &#8467;&#8322;-normalized: SIGReg 77, VN 178. The toggle switches panel&nbsp;b.</figcaption>
+</figure>
+<!-- fragment: fig-9 -->
+<figure class="fig" id="fig-9">
+  <div id="naked-bars" class="result-bars" aria-live="polite"></div>
+  <figcaption><span class="fig-num">Figure 9.</span> Naked VN vs the standard recipe, CIFAR-10 / ResNet-18 at 40 epochs, mean of two seeds. Dropping the training-time MLP projector costs ~4 points in-domain and 12.5&ndash;15.6 points on CIFAR-100 transfer.</figcaption>
+</figure>
+<!-- fragment: provenance -->
+<details class="provenance">
+  <summary>Source files and SHA-256 checksums</summary>
+  <div id="provenance"></div>
+</details>
