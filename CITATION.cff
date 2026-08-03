@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code or build on this work, please cite it as below."
+title: "Naked Von Neumann: VN Entropy is Better and Faster for JEPA"
+authors:
+  - family-names: Stambler
+    given-names: Lev
+    affiliation: Tear Labs
+date-released: "2026-07-27"
+url: "https://tearlabs.ai/naked-vn/"
+repository-code: "https://github.com/tear-labs/nakedvn-experiments"
+license: Apache-2.0
+preferred-citation:
+  type: report
+  title: "Naked Von Neumann: VN Entropy is Better and Faster for JEPA"
+  authors:
+    - family-names: Stambler
+      given-names: Lev
+      affiliation: Tear Labs
+  institution:
+    name: Tear Labs
+  year: 2026
+  month: 7
+  url: "https://tearlabs.ai/naked-vn/"
+  notes: "arXiv ID pending; add an identifiers entry (type: other, value: arXiv:NNNN.NNNNN) once announced."

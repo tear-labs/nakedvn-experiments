@@ -101,6 +101,25 @@ uv run pytest experiments/*/test_*.py
 uv run python experiments/Exp19--imagenette-vit-gpu-pipeline/verify_provenance.py
 ```
 
+## Citing
+
+See [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button uses
+it). The web article is the primary version; a PDF snapshot is submitted to
+arXiv ([article/SUBMISSION.md](article/SUBMISSION.md) has the checklist and
+the post-announcement steps for wiring in the arXiv ID).
+
+```bibtex
+@misc{stambler2026nakedvn,
+  title       = {Naked Von Neumann: VN Entropy is Better and Faster for JEPA},
+  author      = {Stambler, Lev},
+  year        = {2026},
+  month       = {July},
+  institution = {Tear Labs},
+  url         = {https://tearlabs.ai/naked-vn/},
+  note        = {arXiv ID pending}
+}
+```
+
 ## Caveats
 
 - **Exp29 and Exp30 are inference-only re-evaluations of the Exp1

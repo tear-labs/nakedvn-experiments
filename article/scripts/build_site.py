@@ -130,6 +130,25 @@ def substitute_fragments(rendered: str, fragments: dict[str, str]) -> str:
     return rendered
 
 
+def citation_meta(meta: dict[str, str]) -> str:
+    """Highwire tags for Google Scholar, plus the canonical URL.
+
+    citation_arxiv_id is emitted only once the ID exists (front matter is
+    blank until the arXiv announcement).
+    """
+    lines = [
+        f'  <link rel="canonical" href="{meta["canonical_url"]}">',
+        f'  <meta name="citation_title" content="{meta["citation_title"]}">',
+        f'  <meta name="citation_author" content="{meta["citation_author"]}">',
+        f'  <meta name="citation_publication_date" content="{meta["citation_publication_date"]}">',
+        f'  <meta name="citation_pdf_url" content="{meta["citation_pdf_url"]}">',
+        f'  <meta name="citation_technical_report_institution" content="{meta["affiliation_name"]}">',
+    ]
+    if meta.get("citation_arxiv_id"):
+        lines.append(f'  <meta name="citation_arxiv_id" content="{meta["citation_arxiv_id"]}">')
+    return "\n".join(lines)
+
+
 def title_block(meta: dict[str, str]) -> str:
     return f"""<header class="title-block">
 <h1>{meta["h1"]}</h1>
@@ -138,6 +157,12 @@ def title_block(meta: dict[str, str]) -> str:
   <div><h3>Authors</h3><p>{meta["authors"]}</p></div>
   <div><h3>Affiliation</h3><p><a href="{meta["affiliation_url"]}">{meta["affiliation_name"]}</a></p></div>
   <div><h3>Published</h3><p>{meta["published"]}</p></div>
+</div>
+<div class="print-only">
+  <p class="snapshot-note">This PDF is a snapshot — the primary, interactive version of this
+  article lives at <a href="{meta["canonical_url"]}">{meta["canonical_url"]}</a>.</p>
+  <h3>Abstract</h3>
+  <p class="abstract">{meta["abstract"]}</p>
 </div>
 </header>"""
 
@@ -155,6 +180,7 @@ def render_article() -> str:
     page = template
     for key in ("title", "description", "og_title", "og_description"):
         page = page.replace(f"{{{{{key}}}}}", meta[key])
+    page = page.replace("{{citation_meta}}", citation_meta(meta))
     return page.replace("{{article}}", article)
 
 

@@ -674,3 +674,54 @@ body[data-error="true"] .fig::after {
   .hero-cloud-b { left: 52%; }
   .hero-cloud-c { left: 68%; }
 }
+
+/* ---- citation block ---- */
+.bibtex {
+  background: #fff;
+  border: 2px solid var(--line, #ddd7d0);
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.bibtex code { background: none; border: 0; padding: 0; }
+
+/* ---- print / PDF snapshot ---- */
+.print-only { display: none; }
+
+@media print {
+  @page { size: letter; margin: 20mm 17mm; }
+
+  html { scroll-behavior: auto; }
+  body { background: #fff; }
+  * { transition: none !important; animation: none !important; }
+
+  .skip, .hero-scene, .footer-scene, footer, .toc, button, input { display: none !important; }
+  .site-header { position: static; border: 0; padding: 0 0 10px; }
+
+  .print-only { display: block; margin-top: 26px; }
+  .snapshot-note {
+    border: 2px solid var(--line, #ddd7d0);
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+  .print-only h3 {
+    margin: 22px 0 8px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .print-only .abstract { font-size: 0.95rem; }
+
+  h1 { font-size: 26pt; }
+  article { max-width: none; padding-bottom: 0; }
+  main { padding-bottom: 0; margin-bottom: 0; }
+
+  figure, figcaption, table, .compare-wrap, .provenance, .bibtex, .equation {
+    break-inside: avoid;
+  }
+  h2, h3 { break-after: avoid; }
+
+  a { text-decoration: none; }
+  .provenance summary { list-style: none; }
+}
