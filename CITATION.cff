@@ -6,7 +6,7 @@ authors:
     given-names: Lev
     affiliation: Tear Labs
 date-released: "2026-07-27"
-url: "https://tearlabs.ai/naked-vn/"
+url: "https://tearlabs.ai/__naked-vn/"
 repository-code: "https://github.com/tear-labs/nakedvn-experiments"
 license: Apache-2.0
 preferred-citation:
@@ -20,5 +20,5 @@ preferred-citation:
     name: Tear Labs
   year: 2026
   month: 7
-  url: "https://tearlabs.ai/naked-vn/"
+  url: "https://tearlabs.ai/__naked-vn/"
   notes: "arXiv ID pending; add an identifiers entry (type: other, value: arXiv:NNNN.NNNNN) once announced."

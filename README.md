@@ -5,7 +5,7 @@ Experiment code and committed results behind the Tear Labs research note on the
 over normalized projector outputs, swapped in for SIGReg in a LeJEPA-style
 self-supervised pipeline.
 
-> Article: https://tearlabs.ai/ <!-- TODO: replace with the published article URL -->
+> Article: https://tearlabs.ai/__naked-vn/ (hidden path while in pre-release; see [TODO.md](TODO.md))
 
 Licensed under Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 © Tear Labs Corp. — company-sponsored open research.
@@ -115,7 +115,7 @@ the post-announcement steps for wiring in the arXiv ID).
   year        = {2026},
   month       = {July},
   institution = {Tear Labs},
-  url         = {https://tearlabs.ai/naked-vn/},
+  url         = {https://tearlabs.ai/__naked-vn/},
   note        = {arXiv ID pending}
 }
 ```

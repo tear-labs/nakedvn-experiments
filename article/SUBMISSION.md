@@ -14,7 +14,7 @@ arXiv's PDF-only submission path applies (no source upload required).
 | Primary category | cs.LG |
 | Cross-list | stat.ML |
 | License | arXiv non-exclusive license (or CC BY 4.0 if you prefer reuse) |
-| Comments | Interactive version: https://tearlabs.ai/naked-vn/ ; code and data: https://github.com/tear-labs/nakedvn-experiments |
+| Comments | Interactive version: https://tearlabs.ai/__naked-vn/ ; code and data: https://github.com/tear-labs/nakedvn-experiments |
 
 ## Abstract
 
@@ -41,8 +41,8 @@ convenient).
    and the PDF to tearlabs.ai; commit and push.
 4. tearlabs.ai: make sure the article page and the PDF are reachable by plain
    HTML links from the homepage (Google Scholar's crawler requirement), at the
-   URLs already baked into the meta tags: `https://tearlabs.ai/naked-vn/` and
-   `https://tearlabs.ai/naked-vn/naked-vn.pdf`. If the deployed paths differ,
+   URLs already baked into the meta tags: `https://tearlabs.ai/__naked-vn/` and
+   `https://tearlabs.ai/__naked-vn/naked-vn.pdf`. If the deployed paths differ,
    update `canonical_url` / `citation_pdf_url` in the front matter first.
 5. Scholar picks up the arXiv version within days–weeks and merges the
    tearlabs.ai copy via the matching citation metadata; it will attach to the
