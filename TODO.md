@@ -7,13 +7,14 @@ note — see the URL decision step below before submitting to arXiv.
 
 ## 1. Deploy (hidden)
 
-- [ ] Deploy the built article to `https://research.tearlabs.ai/__naked-vn/`
-      (`article/index.html` + `assets/` + `data/`, or the single-file
-      `article/dist/naked-vn.html` renamed to `index.html`).
-- [ ] Host the PDF at `https://research.tearlabs.ai/__naked-vn/naked-vn.pdf`
-      (rebuild: `uv run --with playwright --with pypdf --extra story python article/scripts/build_pdf.py`).
-- [ ] Verify the live page: `curl -s https://research.tearlabs.ai/__naked-vn/ | grep citation_`
-      should show the five Highwire tags.
+- [x] Deploy the built article to `https://research.tearlabs.ai/__naked-vn/`
+      — live 2026-08-04 via a path-scoped Cloudflare Worker route
+      (`article/deploy/deploy.sh`; auth: `CLOUDFLARE_API_KEY` in the private
+      repo's `.env`, exported as `CLOUDFLARE_API_TOKEN`). The route covers only
+      `/__naked-vn*`; the existing app on the subdomain is untouched.
+- [x] Host the PDF at `https://research.tearlabs.ai/__naked-vn/naked-vn.pdf`
+      (redeploy after rebuilds with `article/deploy/deploy.sh`).
+- [x] Verify the live page — all five Highwire `citation_*` tags serve.
 
 ## 2. Decide the permanent URL — BEFORE arXiv submission
 
