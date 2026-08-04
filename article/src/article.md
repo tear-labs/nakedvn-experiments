@@ -37,12 +37,14 @@ The objective is not new (I-VNE+ 2022[@2], VNE CVPR 2023[@3]), and I-VNE+ alread
 
 Findings:
 
-- CIFAR-10 / ResNet-18: VN hits every shared frozen-accuracy threshold in 3–6× fewer epochs, 2.15–4.62× less GPU time.
+- CIFAR-10 / ResNet-18<sup class="fn"><a href="#fn-3">§</a></sup>: VN hits every shared frozen-accuracy threshold in 3–6× fewer epochs, 2.15–4.62× less GPU time.
 - Final frozen readouts: VN higher on all five CIFAR readouts and all three Imagenette / ViT-S readouts (+13.1 ridge points there). 8/8 overall.
 - Outside images (tabular, audio, video): VN wins each main readout, but SIGReg wins kNN on tabular and audio. Cheap screens, one seed for tabular — boundary evidence only.
 - The "naked" variant drops the MLP projector entirely. VN still trains, but loses ~4 points on CIFAR-10 and 12.5–15.6 points on CIFAR-100 transfer, so the projector stays in the main recipe (Figure 9, appendix).
 
 <p class="footnote" id="fn-1">† One can argue the augmentation function is still a supervised signal: it is chosen conditional on the data, encoding what should not matter about each input.</p>
+
+<p class="footnote" id="fn-3">§ CIFAR-10 is the standard small-image benchmark: 60,000 32×32 color photos in 10 classes (airplane, car, bird, …), 50k train / 10k test. CIFAR-100 is its companion set with 100 finer-grained classes; "CIFAR-100 transfer" trains readouts on CIFAR-100 labels over features that were learned on CIFAR-10 — a test of whether the features generalize beyond their pretraining distribution. ResNet-18 is a standard small convolutional encoder (~11M parameters).</p>
 
 ## VN Entropy Objective {#objective}
 
@@ -94,7 +96,7 @@ Prior work: this is the I-VNE+[@2] / VNE[@3] objective family ($UU^{\top}$ and t
 
 ## Faster {#faster}
 
-Setup: CIFAR-10 / ResNet-18, three seeds per arm, 120 epochs. Frozen checkpoints at 11 epochs, evaluated with a ridge probe and a parameter-free cosine kNN. Each arm tuned separately.
+Setup: CIFAR-10 / ResNet-18, three seeds per arm, 120 epochs. Frozen checkpoints at 11 epochs, evaluated with a ridge probe and a parameter-free cosine kNN.<sup class="fn"><a href="#fn-4">‖</a></sup> Each arm tuned separately.
 
 {{fig-3}}
 
@@ -108,19 +110,25 @@ Setup: CIFAR-10 / ResNet-18, three seeds per arm, 120 epochs. Frozen checkpoints
 
 Caveat: all numbers are frozen-checkpoint evaluations. Online probes can behave differently; we don't report them.
 
+<p class="footnote" id="fn-4">‖ Every readout keeps the encoder frozen and attaches the simplest possible classifier to its features. Ridge: a closed-form linear classifier with ℓ2 regularization. Linear probe: a linear classifier trained by gradient descent. kNN: label each test image by the majority vote of its k = 20 nearest training features under cosine similarity — no trained parameters at all, so it cannot flatter weak features through probe tuning. "Hitting a frozen-accuracy threshold" means a readout reaching a given accuracy.</p>
+
 ## Stronger {#stronger}
 
 Final frozen readouts (Figure 6):
 
 - CIFAR-10: ridge 91.1 vs 86.0, linear probe 92.1 vs 87.8, kNN 88.9 vs 84.4.
 - CIFAR-100 transfer: kNN 39.0 vs 32.1, probe 46.0 vs 41.7.
-- Imagenette / ViT-S: ridge 86.2 vs 73.1; both CIFAR-100 transfer readouts also higher.
+- Imagenette / ViT-S<sup class="fn"><a href="#fn-5">¶</a></sup>: ridge 86.2 vs 73.1; both CIFAR-100 transfer readouts also higher.
 
 {{fig-6}}
 
-Non-image screens (Table 1): VN wins the main readout in all three domains; SIGReg wins kNN on CoverType and Speech Commands. Minimal tuning, one seed for CoverType.
+Non-image screens (Table 1)<sup class="fn"><a href="#fn-6">††</a></sup>: VN wins the main readout in all three domains; SIGReg wins kNN on CoverType and Speech Commands. Minimal tuning, one seed for CoverType.
 
 {{table-1}}
+
+<p class="footnote" id="fn-5">¶ Imagenette: a 10-class subset of ImageNet (~13k higher-resolution photos of easily distinguished classes) curated by fast.ai. ViT-S is a small Vision Transformer (~22M parameters) — a second encoder family, checking the result is not ResNet-specific.</p>
+
+<p class="footnote" id="fn-6">†† CoverType: predict a forest's cover type (7 classes) from 54 cartographic features — a standard tabular benchmark, trained SCARF-style with random feature corruption as the augmentation. Speech Commands: one-second audio clips of 35 spoken keywords. UCF101: ~13k short video clips spanning 101 human actions.</p>
 
 ## Geometry {#geometry}
 
