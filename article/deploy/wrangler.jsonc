@@ -1,0 +1,16 @@
+{
+  // Serves the article at research.tearlabs.ai/__naked-vn/* via a path-scoped
+  // Worker route. All other paths on that hostname keep hitting the existing
+  // origin (the route pattern never matches them).
+  "name": "tearlabs-naked-vn",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "research.tearlabs.ai/__naked-vn*", "zone_name": "tearlabs.ai" }
+  ],
+  "workers_dev": false
+}

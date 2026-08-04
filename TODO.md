@@ -1,18 +1,18 @@
 # TODO — NakedVN citation & release
 
-The article currently lives at the **hidden path** `https://tearlabs.ai/__naked-vn/`
+The article currently lives at the **hidden path** `https://research.tearlabs.ai/__naked-vn/`
 (unlinked, crawlable only if pointed to). That URL is baked into the page's
 citation meta tags, the BibTeX block, `CITATION.cff`, and the PDF's snapshot
 note — see the URL decision step below before submitting to arXiv.
 
 ## 1. Deploy (hidden)
 
-- [ ] Deploy the built article to `https://tearlabs.ai/__naked-vn/`
+- [ ] Deploy the built article to `https://research.tearlabs.ai/__naked-vn/`
       (`article/index.html` + `assets/` + `data/`, or the single-file
       `article/dist/naked-vn.html` renamed to `index.html`).
-- [ ] Host the PDF at `https://tearlabs.ai/__naked-vn/naked-vn.pdf`
+- [ ] Host the PDF at `https://research.tearlabs.ai/__naked-vn/naked-vn.pdf`
       (rebuild: `uv run --with playwright --with pypdf --extra story python article/scripts/build_pdf.py`).
-- [ ] Verify the live page: `curl -s https://tearlabs.ai/__naked-vn/ | grep citation_`
+- [ ] Verify the live page: `curl -s https://research.tearlabs.ai/__naked-vn/ | grep citation_`
       should show the five Highwire tags.
 
 ## 2. Decide the permanent URL — BEFORE arXiv submission

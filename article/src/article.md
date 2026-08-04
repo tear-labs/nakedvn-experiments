@@ -9,11 +9,11 @@ authors: Lev Stambler
 affiliation_name: Tear Labs
 affiliation_url: https://tearlabs.ai/
 published: July 27, 2026
-canonical_url: https://tearlabs.ai/__naked-vn/
+canonical_url: https://research.tearlabs.ai/__naked-vn/
 citation_title: Naked Von Neumann: VN Entropy is Better and Faster for JEPA
 citation_author: Stambler, Lev
 citation_publication_date: 2026/07/27
-citation_pdf_url: https://tearlabs.ai/__naked-vn/naked-vn.pdf
+citation_pdf_url: https://research.tearlabs.ai/__naked-vn/naked-vn.pdf
 citation_arxiv_id:
 abstract: Joint-embedding predictive architectures avoid representational collapse through a regularizer; LeJEPA's SIGReg pushes projected features toward an isotropic Gaussian. In a controlled objective swap that keeps the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, we replace SIGReg with a von Neumann entropy term over the normalized embeddings' Gram matrix plus pairwise view alignment. On CIFAR-10/ResNet-18 the VN objective reaches every shared frozen-accuracy threshold in 3–6× fewer epochs and 2.15–4.62× less GPU time, and finishes higher on all five frozen readouts; on Imagenette/ViT-S it is higher on all three (+13.1 ridge points). Cheap screens on tabular, audio, and video data show VN winning each main readout. A projector ablation shows the MLP projector remains important for transfer. The objective family is I-VNE+/VNE's; the contribution is the controlled head-to-head against SIGReg measured as time-to-quality.
 ---
@@ -170,7 +170,7 @@ What holds: under matched, separately tuned protocols, swapping SIGReg for VN en
   year          = {2026},
   month         = {July},
   institution   = {Tear Labs},
-  url           = {https://tearlabs.ai/__naked-vn/},
+  url           = {https://research.tearlabs.ai/__naked-vn/},
   note          = {arXiv ID pending}
 }</code></pre>
 
