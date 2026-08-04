@@ -45,7 +45,7 @@ matter at build time. Pick one:
       `eprint = {<ID>}, archivePrefix = {arXiv}, primaryClass = {cs.LG}`.
 - [ ] `CITATION.cff`: add the arXiv identifier (note inside the file), and the
       same BibTeX fix in the root `README.md`.
-- [ ] Rebuild (`build_site.py`, `test_site.py`, `build_pdf.py`), redeploy page
+- [ ] Rebuild (`build_site.py`, `test_site.py`, `build_latex.py`), redeploy page
       + PDF, commit, push (both this repo and WhiteJepa
       `frontends/vn-objective-v3`, which is the canonical dev copy).
 

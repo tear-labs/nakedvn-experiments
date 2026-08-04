@@ -74,19 +74,25 @@ digests in `data/results.json`. Among other series it emits:
 The build fails if any headline claim drifts from the raw CSVs. PCA display
 points are a deterministic 512-point subset of each measured arm/seed cloud.
 
-For the citable PDF snapshot (arXiv submission / `citation_pdf_url`), render the
-self-contained bundle through headless Chromium:
+For the citable preprint (arXiv submission / `citation_pdf_url`), the article
+markdown is converted to proper LaTeX by [mdtex](https://github.com/tear-labs/mdtex)
+and compiled: figures are exported from the live page as vector PDFs via
+headless Chromium, Table 1 and the provenance appendix are generated natively
+from `data/results.json`, and the tarball is validated with a clean-room
+latexmk compile:
 
 ```bash
 uv run --with playwright --with pypdf --extra story \
-  python article/scripts/build_pdf.py   # -> article/dist/naked-vn.pdf
+  python article/scripts/build_latex.py
+# -> article/dist/naked-vn.pdf (compiled preprint, the canonical PDF)
+# -> article/dist/arxiv-src.tar.gz (LaTeX source for arXiv)
 ```
 
-It asserts the result is text-searchable and under Google Scholar's 5 MB cap.
-The page's `<head>` carries Highwire `citation_*` meta tags (populated from
-`src/article.md` front matter) so Scholar can index the hosted page and merge
-it with the arXiv version; set `citation_arxiv_id` in the front matter once
-the arXiv ID exists and rebuild.
+`article/scripts/build_pdf.py` remains as an optional web-styled snapshot
+(`dist/naked-vn-web.pdf`). The page's `<head>` carries Highwire `citation_*`
+meta tags (populated from `src/article.md` front matter) so Scholar can index
+the hosted page and merge it with the arXiv version; set `citation_arxiv_id`
+in the front matter once the arXiv ID exists and rebuild.
 
 ## Serve
 

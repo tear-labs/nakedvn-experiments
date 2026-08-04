@@ -1,9 +1,10 @@
-"""Render the self-contained article bundle to dist/naked-vn.pdf.
+"""Render the self-contained article bundle to dist/naked-vn-web.pdf.
 
-The PDF is a print-styled snapshot of the primary web article, suitable for
-arXiv (PDF-only submission; not TeX-produced) and for `citation_pdf_url`.
-Google Scholar requires searchable text and a file under 5 MB — both are
-asserted here.
+Optional web-styled snapshot of the article. The canonical PDF (deployed
+behind `citation_pdf_url` and submitted to arXiv) is now the LaTeX build from
+scripts/build_latex.py; this print rendering remains for quick sharing of the
+web look. Google Scholar requires searchable text and a file under 5 MB —
+both are asserted here.
 
 Run with the browser-enabled environment:
 
@@ -18,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_single
 
 SITE = Path(__file__).resolve().parents[1]
-OUT = SITE / "dist" / "naked-vn.pdf"
+OUT = SITE / "dist" / "naked-vn-web.pdf"
 MAX_BYTES = 5 * 1024 * 1024
 REQUIRED_PHRASES = [
     "Naked Von Neumann",
