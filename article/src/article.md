@@ -44,7 +44,7 @@ Findings:
 
 <p class="footnote" id="fn-1">† One can argue the augmentation function is still a supervised signal: it is chosen conditional on the data, encoding what should not matter about each input.</p>
 
-<p class="footnote" id="fn-3">§ CIFAR-10 is the standard small-image benchmark: 60,000 32×32 color photos in 10 classes (airplane, car, bird, …), 50k train / 10k test. CIFAR-100 is its companion set with 100 finer-grained classes; "CIFAR-100 transfer" trains readouts on CIFAR-100 labels over features that were learned on CIFAR-10 — a test of whether the features generalize beyond their pretraining distribution. ResNet-18 is a standard small convolutional encoder (~11M parameters).</p>
+<p class="footnote" id="fn-3">§ CIFAR-10[@17] is the standard small-image benchmark: 60,000 32×32 color photos in 10 classes (airplane, car, bird, …), 50k train / 10k test. CIFAR-100 is its companion set with 100 finer-grained classes; "CIFAR-100 transfer" trains readouts on CIFAR-100 labels over features that were learned on CIFAR-10 — a test of whether the features generalize beyond their pretraining distribution. ResNet-18[@18] is a standard small convolutional encoder (~11M parameters).</p>
 
 ## VN Entropy Objective {#objective}
 
@@ -126,9 +126,9 @@ Non-image screens (Table 1)<sup class="fn"><a href="#fn-6">††</a></sup>: VN 
 
 {{table-1}}
 
-<p class="footnote" id="fn-5">¶ Imagenette: a 10-class subset of ImageNet (~13k higher-resolution photos of easily distinguished classes) curated by fast.ai. ViT-S is a small Vision Transformer (~22M parameters) — a second encoder family, checking the result is not ResNet-specific.</p>
+<p class="footnote" id="fn-5">¶ Imagenette[@19]: a 10-class subset of ImageNet (~13k higher-resolution photos of easily distinguished classes) curated by fast.ai. ViT-S[@20] is a small Vision Transformer (~22M parameters) — a second encoder family, checking the result is not ResNet-specific.</p>
 
-<p class="footnote" id="fn-6">†† CoverType: predict a forest's cover type (7 classes) from 54 cartographic features — a standard tabular benchmark, trained SCARF-style with random feature corruption as the augmentation. Speech Commands: one-second audio clips of 35 spoken keywords. UCF101: ~13k short video clips spanning 101 human actions.</p>
+<p class="footnote" id="fn-6">†† CoverType[@21]: predict a forest's cover type (7 classes) from 54 cartographic features — a standard tabular benchmark, trained SCARF-style[@22] with random feature corruption as the augmentation. Speech Commands[@23]: one-second audio clips of 35 spoken keywords. UCF101[@24]: ~13k short video clips spanning 101 human actions.</p>
 
 ## Geometry {#geometry}
 
@@ -200,3 +200,11 @@ What holds: under matched, separately tuned protocols, swapping SIGReg for VN en
 14. LeCun, Y. [A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf). OpenReview, 2022.
 15. Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., LeCun, Y., and Ballas, N. [Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture](https://arxiv.org/abs/2301.08243) (I-JEPA). CVPR 2023.
 16. Kuang, Y., Dagade, Y., Rudner, T.&nbsp;G.&nbsp;J., Balestriero, R., and LeCun, Y. [Rectified LpJEPA: Joint-Embedding Predictive Architectures with Sparse and Maximum-Entropy Representations](https://arxiv.org/abs/2602.01456). arXiv:2602.01456, 2026.
+17. Krizhevsky, A. [Learning Multiple Layers of Features from Tiny Images](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf). Technical report, University of Toronto, 2009.
+18. He, K., Zhang, X., Ren, S., and Sun, J. [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385). CVPR 2016.
+19. Howard, J. [Imagenette](https://github.com/fastai/imagenette). fast.ai dataset release, 2019.
+20. Dosovitskiy, A., et&nbsp;al. [An Image is Worth 16×16 Words: Transformers for Image Recognition at Scale](https://arxiv.org/abs/2010.11929). ICLR 2021.
+21. Blackard, J.&nbsp;A. and Dean, D.&nbsp;J. [Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables](https://archive.ics.uci.edu/dataset/31/covertype). Computers and Electronics in Agriculture, 1999.
+22. Bahri, D., Jiang, H., Tay, Y., and Metzler, D. [SCARF: Self-Supervised Contrastive Learning using Random Feature Corruption](https://arxiv.org/abs/2106.15147). ICLR 2022.
+23. Warden, P. [Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition](https://arxiv.org/abs/1804.03209). arXiv:1804.03209, 2018.
+24. Soomro, K., Zamir, A.&nbsp;R., and Shah, M. [UCF101: A Dataset of 101 Human Actions Classes From Videos in The Wild](https://arxiv.org/abs/1212.0402). arXiv:1212.0402, 2012.

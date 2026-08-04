@@ -122,11 +122,11 @@ def check_html() -> None:
         "eigenspectrum-chart", "rank-chart", "modality-rows", "provenance",
         "naked-bars",
         *(f"fig-{index}" for index in range(1, 10)), "table-1",
-        *(f"ref-{index}" for index in range(1, 17)),
+        *(f"ref-{index}" for index in range(1, 25)),
     }
     assert required <= audit.ids, required - audit.ids
     cited = {target for target in audit.anchors if target.startswith("ref-")}
-    assert cited == {f"ref-{index}" for index in range(1, 17)}, cited
+    assert cited == {f"ref-{index}" for index in range(1, 25)}, cited
     for target in audit.anchors:
         assert target in audit.ids, target
     for path in audit.local_assets:
