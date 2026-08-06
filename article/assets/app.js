@@ -479,50 +479,97 @@ function nakedBars(data) {
 }
 
 /* ---- figure 10: ImageNet-100 time to frozen quality ---- */
-function in100Bars(data) {
-  const target = document.querySelector("#in100-bars");
-  if (!target || !data.exp31) return;
-  const metricLabels = {ridge: "Frozen ridge", knn20: "Cosine kNN-20"};
-  const armSpecs = [["VN", "vn"], ["SIGReg", "sigreg"]];
+function drawScaleChart(svg, exp31) {
+  svg.replaceChildren();
+  const width = 900, height = 470;
+  const box = {left: 150 * FS, right: 118, top: 42, bottom: 54 * FS};
+  const rows = exp31.tta;
   const maximum = Math.max(
-    ...data.exp31.tta.flatMap((row) =>
-      Object.values(row.arms).map((arm) => arm.lower_bound_gpu_hours)
-    ),
+    ...rows.flatMap((row) => Object.values(row.arms).map((arm) => arm.lower_bound_gpu_hours)),
   );
-  for (const metric of ["ridge", "knn20"]) {
-    const panel = document.createElement("section");
-    panel.className = "scale-panel";
-    const heading = document.createElement("h3");
-    heading.textContent = metricLabels[metric];
-    panel.append(heading);
-    for (const point of data.exp31.tta.filter((row) => row.metric === metric)) {
-      const row = document.createElement("div");
-      row.className = "scale-row";
-      const label = document.createElement("div");
-      label.className = "scale-label";
-      label.textContent = `${Math.round(point.threshold * 100)}%`;
-      const bars = document.createElement("div");
-      bars.className = "bar-pair";
-      for (const [armName, cls] of armSpecs) {
-        const result = point.arms[armName];
-        const value = result.lower_bound_gpu_hours;
-        const censored = result.crossed < result.n;
-        const bar = document.createElement("div");
-        bar.className = `bar ${cls}${censored ? " censored" : ""}`;
-        bar.style.width = `${Math.max(18, value / maximum * 100)}%`;
-        const prefix = censored ? "≥" : "";
-        const count = censored ? ` · ${result.crossed}/${result.n}` : "";
-        bar.textContent = `${armName} ${prefix}${value.toFixed(1)} h${count}`;
-        bar.title = censored
-          ? `${result.crossed}/${result.n} seeds crossed; ${value.toFixed(2)} GPU-hours is a right-censored lower bound on the mean.`
-          : `All ${result.n} seeds crossed in a mean ${value.toFixed(2)} GPU-hours.`;
-        bars.append(bar);
-      }
-      row.append(label, bars);
-      panel.append(row);
-    }
-    target.append(panel);
+  const xd = [0, maximum * 1.06];
+  const X = (v) => scale(v, xd, [box.left, width - box.right]);
+
+  /* Hatching marks a right-censored bar: the arm never crossed, so the bar
+     length is a lower bound, not a measurement. */
+  const defs = svgEl("defs");
+  for (const [name, color] of [["vn", COLORS.vn], ["sigreg", COLORS.sigreg]]) {
+    const pattern = svgEl("pattern", {
+      id: `hatch-${name}`, width: 8, height: 8,
+      patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)",
+    });
+    pattern.append(svgEl("rect", {width: 8, height: 8, fill: COLORS.paper || "#F3F1EE"}));
+    pattern.append(svgEl("rect", {width: 4, height: 8, fill: color}));
+    defs.append(pattern);
   }
+  svg.append(defs);
+
+  const ticks = [0, 3, 6, 9, 12].filter((value) => value <= xd[1]);
+  ticks.forEach((value) => {
+    const x = X(value);
+    svg.append(svgEl("line", {
+      x1: x, y1: box.top, x2: x, y2: height - box.bottom,
+      stroke: value === 0 ? COLORS.ink : COLORS.line,
+    }));
+    text(svg, `${value} h`, {x, y: height - box.bottom + 22 * FS, "text-anchor": "middle", "font-size": fs(12)});
+  });
+
+  const groupH = (height - box.top - box.bottom) / rows.length;
+  const barH = Math.min(13, groupH / 2 - 4);
+  rows.forEach((row, index) => {
+    const top = box.top + groupH * index;
+    if (index) {
+      svg.append(svgEl("line", {
+        x1: box.left, y1: top, x2: width - box.right, y2: top,
+        stroke: COLORS.line, opacity: .6,
+      }));
+    }
+    const metric = row.metric === "ridge" ? "Ridge" : "kNN";
+    text(svg, `${metric} \u2265 ${Math.round(row.threshold * 100)}%`, {
+      x: box.left - 14, y: top + groupH / 2 + 4,
+      "text-anchor": "end", fill: COLORS.ink, "font-size": fs(13),
+    });
+    ["VN", "SIGReg"].forEach((arm, order) => {
+      const result = row.arms[arm];
+      const value = result.lower_bound_gpu_hours;
+      const censored = !result.fully_crossed;
+      const y = top + groupH / 2 - barH - 2 + order * (barH + 4);
+      const w = Math.max(2, X(value) - X(0));
+      svg.append(svgEl("rect", {
+        x: X(0), y, width: w, height: barH,
+        fill: censored ? `url(#hatch-${arm === "VN" ? "vn" : "sigreg"})` : armColor(arm),
+        stroke: COLORS.ink, "stroke-width": 1.6,
+      }));
+      if (censored) {
+        /* Open chevron past the bar end: the true value lies further right. */
+        const tip = X(0) + w;
+        armPath(svg, `M${tip + 5},${y + barH / 2 - 4} L${tip + 11},${y + barH / 2} L${tip + 5},${y + barH / 2 + 4}`, armColor(arm), 1.8);
+      }
+      const label = censored
+        ? `\u2265${value.toFixed(1)} h \u00b7 ${result.crossed}/${result.n}`
+        : `${value.toFixed(1)} h`;
+      text(svg, label, {
+        x: X(0) + w + (censored ? 18 : 8), y: y + barH - 2,
+        fill: COLORS.ink, "font-size": fs(11), "font-weight": censored ? 400 : 700,
+      });
+    });
+  });
+
+  seriesLabel(svg, "VN", box.left + 18, box.top - 16, COLORS.vn, "start", FS);
+  seriesLabel(svg, "SIGReg", box.left + 108, box.top - 16, COLORS.sigreg, "start", FS);
+  text(svg, "hatched = never crossed (lower bound)", {
+    x: width - box.right, y: box.top - 16, "text-anchor": "end", "font-size": fs(11),
+  });
+  text(svg, "GPU-HOURS TO THRESHOLD, MEAN OF THREE SEEDS \u00b7 LOWER IS BETTER", {
+    x: (box.left + width - box.right) / 2, y: height - 8,
+    "text-anchor": "middle", "font-size": fs(11),
+  });
+}
+
+function scaleChart(data) {
+  const svg = document.querySelector("#in100-chart");
+  if (!svg || !data.exp31) return;
+  drawScaleChart(svg, data.exp31);
 }
 
 /* ---- table 1: other domains ---- */
@@ -583,7 +630,7 @@ async function main() {
   geometryControls(data);
   spectraControls(data);
   nakedBars(data);
-  in100Bars(data);
+  scaleChart(data);
   modalities(data);
   provenance(data);
 }

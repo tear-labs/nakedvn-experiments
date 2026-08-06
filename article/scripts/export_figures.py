@@ -138,7 +138,7 @@ def main() -> None:
         page.wait_for_selector("#curve-chart path")
         page.wait_for_selector(".katex")
         page.wait_for_selector("#naked-bars .bar")
-        page.wait_for_selector("#in100-bars .bar")
+        page.wait_for_selector("#in100-chart text")
         page.wait_for_timeout(400)
 
         styles = page.evaluate(

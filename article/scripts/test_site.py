@@ -146,7 +146,7 @@ def check_html() -> None:
         "spectrum", "curve-chart", "speedup-chart", "pareto-chart",
         "result-bars", "pca-sigreg", "pca-vn",
         "eigenspectrum-chart", "rank-chart", "modality-rows", "provenance",
-        "naked-bars", "in100-bars",
+        "naked-bars", "in100-chart",
         *(f"fig-{index}" for index in range(1, 11)), "table-1",
         *(f"ref-{index}" for index in range(1, 25)),
     }
