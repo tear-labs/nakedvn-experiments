@@ -31,10 +31,11 @@ matter at build time. Pick one:
 
 ## 3. arXiv (checklist: `article/SUBMISSION.md`)
 
-- [ ] Submit `article/dist/naked-vn.pdf` — PDF-only submission (not
-      TeX-produced), title exactly `Naked Von Neumann: VN Entropy is Better
-      and Faster for JEPA`, cs.LG primary + stat.ML cross-list, abstract from
-      the front matter.
+- [ ] Submit `article/dist/arxiv-src.tar.gz` — LaTeX source (`main.tex` +
+      10 vector figure PDFs; arXiv compiles it), title exactly `Naked Von
+      Neumann: VN Entropy is Better and Faster for JEPA`, cs.LG primary +
+      stat.ML cross-list, abstract from the front matter. Check arXiv's
+      processing preview before announcing.
 - [ ] If prompted for cs.LG endorsement, follow the code page (prior cs
       submissions usually auto-qualify).
 
