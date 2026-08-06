@@ -1,0 +1,137 @@
+version: 2
+paper: vn_objective_swap
+primary_metric: frozen_readout_time_to_quality
+
+experiments:
+  - id: pexp1_cifar_vn_objective_swap
+    domain: image
+    status: complete
+    priority: p0
+    path: experiments/Exp1--cifar-vn-objective-swap
+    summary_csv: experiments/Exp1--cifar-vn-objective-swap/runs/summary_by_arm.csv
+    results_md: experiments/Exp1--cifar-vn-objective-swap/RESULTS.md
+    primary_metric: mean_ridge
+    required_before_claim: true
+    description: Three-seed matched-projector CIFAR VN-versus-SIGReg final quality and frozen time-to-quality.
+    arms:
+      - promote_vn_lr0.01_w4
+      - backup_sigreg_lr0.001_lam0.02_w4
+
+  - id: pexp2_imagenette_vit_vn_objective_swap
+    domain: image
+    status: ready_to_run
+    priority: p0
+    path: experiments/Exp2--imagenette-vit-vn-objective-swap
+    summary_csv: experiments/Exp2--imagenette-vit-vn-objective-swap/runs/summary_by_arm.csv
+    results_md: experiments/Exp2--imagenette-vit-vn-objective-swap/RESULTS.md
+    primary_metric: p100
+    required_before_claim: true
+    description: Pinned upstream Imagenette ViT-S matched-projector SIGReg-to-VN loss swap.
+    arms:
+      - nakedvn_avgfree
+      - sigreg
+
+  - id: pexp3_projector_removal_ablation
+    domain: image
+    status: complete
+    priority: p0
+    path: experiments/Exp3--projector-removal-ablation
+    summary_csv: experiments/Exp3--projector-removal-ablation/runs/summary_by_arm.csv
+    results_md: experiments/Exp3--projector-removal-ablation/RESULTS.md
+    primary_metric: mean_c100_probe
+    required_before_claim: true
+    description: Matched VN projector-versus-backbone ablation showing head-free viability with a transfer-quality cost.
+    arms:
+      - avgfree_proj_lr1e2_h1
+      - avgfree_lr1e2_h1
+
+  - id: pexp5_tabular_scarf_vn_objective_swap
+    domain: tabular
+    status: screen_complete_borderline
+    priority: p1
+    path: experiments/Exp5--tabular-scarf-vn-objective-swap
+    summary_csv: experiments/Exp5--tabular-scarf-vn-objective-swap/runs/summary_by_arm.csv
+    results_md: experiments/Exp5--tabular-scarf-vn-objective-swap/RESULTS.md
+    primary_metric: mean_probe100
+    budget_usd: 10
+    required_before_claim: false
+    description: CoverType SCARF comparison of SIGReg plus MLP, VN plus MLP, and alignment-only.
+    arms: [sigreg, vn, alignonly]
+
+  - id: pexp6_speechcommands_vn_objective_swap
+    domain: audio
+    status: screen_complete_internal_pass
+    priority: p2
+    path: experiments/Exp6--speechcommands-vn-objective-swap
+    summary_csv: experiments/Exp6--speechcommands-vn-objective-swap/runs/summary_by_arm.csv
+    results_md: experiments/Exp6--speechcommands-vn-objective-swap/RESULTS.md
+    primary_metric: mean_frozen_accuracy
+    budget_usd: 30
+    required_before_claim: false
+    description: Speech Commands paired-augmentation objective swap with a compact encoder and matched projector.
+    arms: [sigreg, vn, alignonly]
+
+  - id: pexp9_speechcommands_seed_confirm
+    domain: audio
+    status: complete_gate_fail
+    priority: p1
+    path: experiments/Exp9--speechcommands-seed-confirm
+    summary_csv: experiments/Exp9--speechcommands-seed-confirm/runs/summary_by_arm.csv
+    results_md: experiments/Exp9--speechcommands-seed-confirm/RESULTS.md
+    primary_metric: mean_frozen_accuracy
+    budget_usd: 4
+    required_before_claim: false
+    description: Three-seed confirmation importing unchanged Exp6 seed-zero cells.
+    arms: [alignonly, sigreg, vn]
+
+  - id: pexp10_ucf101_three_split_confirm
+    domain: video
+    status: complete_internal_pass
+    priority: p1
+    path: experiments/Exp10--ucf101-three-split-confirm
+    summary_csv: experiments/Exp10--ucf101-three-split-confirm/runs/summary_by_arm.csv
+    results_md: experiments/Exp10--ucf101-three-split-confirm/RESULTS.md
+    primary_metric: mean_frozen_accuracy
+    budget_usd: 8
+    required_before_claim: false
+    description: Fixed confirmation across all three official UCF101 splits.
+    arms: [alignonly, sigreg, vn]
+
+  - id: pexp13_ucf101_20epoch
+    domain: video
+    status: complete_internal_pass
+    priority: p2
+    path: experiments/Exp13--ucf101-20epoch
+    summary_csv: experiments/Exp13--ucf101-20epoch/runs/summary_by_arm.csv
+    results_md: experiments/Exp13--ucf101-20epoch/RESULTS.md
+    primary_metric: mean_frozen_accuracy
+    budget_usd: 20
+    required_before_claim: false
+    description: Conditional 20-epoch VN/SIGReg endpoint across all official splits.
+    arms: [sigreg, vn]
+
+  - id: pexp19_imagenette_vit_gpu_pipeline
+    domain: image
+    status: complete_vn_win
+    priority: p0
+    path: experiments/Exp19--imagenette-vit-gpu-pipeline
+    summary_csv: experiments/Exp19--imagenette-vit-gpu-pipeline/runs/summary_by_arm.csv
+    results_md: experiments/Exp19--imagenette-vit-gpu-pipeline/RESULTS.md
+    primary_metric: imagenette_frozen_ridge_top1
+    budget_usd: 50
+    required_before_claim: true
+    description: GPU-side multi-crop repair and matched Imagenette ViT-S objective swap inherited from blocked Exp2.
+    arms: [nakedvn_avgfree, sigreg]
+
+  - id: pexp31_imagenet100_vit_time_to_quality
+    domain: image
+    status: complete_vn_win
+    priority: p0
+    path: experiments/Exp31--imagenet100-vit-time-to-quality
+    summary_csv: experiments/Exp31--imagenet100-vit-time-to-quality/runs/summary_by_arm.csv
+    results_md: experiments/Exp31--imagenet100-vit-time-to-quality/RESULTS.md
+    primary_metric: in100_frozen_ridge_top1
+    budget_usd: 150
+    required_before_claim: false
+    description: ImageNet-100 ViT-S scale-up of the matched objective swap; VN wins final frozen ridge/kNN and all jointly crossed time-to-quality pairs. The separate RunPod DDP demo failed its NCCL watchdog and is unaccepted.
+    arms: [nakedvn_avgfree, sigreg]

@@ -1,7 +1,7 @@
 """Dev server with watch mode and hot refresh.
 
 Usage:
-    uv run --extra story python frontends/vn-objective-v3/scripts/serve.py [port]
+    uv run --extra story python article/scripts/serve.py [port]
 
 - Polls src/ twice a second and re-renders index.html on any edit.
 - Also watches assets/styles.css, assets/app.js, and data/results.json.

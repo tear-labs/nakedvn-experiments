@@ -28,6 +28,15 @@ article is generated from.
 | `Exp29--sigreg-distribution-audit` | Figure 8a — eigenspectra / effective-rank audit of Exp1 checkpoints |
 | `Exp30--measured-2d-geometry` | Figure 7 — measured 2D PCA geometry of Exp1 checkpoints |
 | `Exp31--imagenet100-vit-time-to-quality` | ImageNet-100 ViT-S scale-up — Figure 10; 65.35% vs 51.51% frozen ridge, 1.87–3.82× less GPU time |
+| `Exp2`, `Exp6`, `Exp10` | Provenance only — the predecessors and gate parents the folders above reference (see [experiments/README.md](experiments/README.md)) |
+
+`experiments/collect_all.py` regenerates the cross-experiment table
+(`experiments/summary.csv` / `summary.md`) from the registered
+`runs/summary_by_arm.csv` files:
+
+```bash
+uv run python experiments/collect_all.py
+```
 
 The objective implementations live in `Exp1/experiment.py`
 (`_loss_nakedvn_avgfree`, `_normalized_vn_entropy`, `_loss_sigreg`) for images
@@ -79,7 +88,8 @@ Third-party code:
   `upstream/stable-pretraining/` inside both `Exp19--imagenette-vit-gpu-pipeline`
   and `Exp31--imagenet100-vit-time-to-quality`, each with its own LICENSE; the
   folder's `verify_provenance.py` pins the SHA-256 of the files the experiment
-  depends on.
+  depends on. `Exp2` pins a different upstream commit and ships without the
+  vendored tree — it is provenance only and produced no results.
 - **KaTeX 0.16.11** (MIT) is vendored at `article/assets/vendor/katex/` so the
   article renders math with no CDN requests, and the **Space Mono** and
   **Pixelify Sans** typefaces (SIL Open Font License) are vendored at

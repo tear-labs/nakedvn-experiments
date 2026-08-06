@@ -657,7 +657,7 @@ body[data-error="true"] .fig::after {
 
 /* ---- responsive ---- */
 @media (max-width: 760px) {
-  .fig-panels, .pca-grid, .scale-bars { grid-template-columns: 1fr; }
+  .fig-panels, .pca-grid { grid-template-columns: 1fr; }
   .byline { grid-template-columns: 1fr; gap: 14px; }
   .bar-row { grid-template-columns: 1fr; gap: 6px; }
   .title-block { padding-top: 30px; }

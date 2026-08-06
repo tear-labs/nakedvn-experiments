@@ -1,7 +1,7 @@
 # NakedVN article site
 
 Distill-style research article: title block, byline, visual table of contents,
-and eight numbered figures woven into flowing prose. Sections: introduction,
+and ten numbered figures woven into flowing prose. Sections: introduction,
 objective, faster, stronger, geometry, discussion, appendix.
 
 The article is authored in three source files under `src/`; `build_site.py`
@@ -34,7 +34,7 @@ Edit `src/article.md` — plain Markdown:
 - **Citations**: `[@N]` anywhere in prose → a numbered hover-titled link to
   entry N of the `## References` list (a plain Markdown ordered list; ids and
   hover titles are generated). The build fails on a cite without an entry.
-- **Figures**: `{{fig-1}}` … `{{fig-8}}`, `{{table-1}}`, `{{toc}}`,
+- **Figures**: `{{fig-1}}` … `{{fig-10}}`, `{{table-1}}`, `{{toc}}`,
   `{{provenance}}` on their own line place the interactive figures. Captions
   live with their shells in `src/fragments.html`.
 - **Title / deck / byline / meta**: the front matter block at the top.
@@ -69,7 +69,10 @@ digests in `data/results.json`. Among other series it emits:
   summary from Exp29 (Figure 8a),
 - `pareto` — frozen accuracy joined with cumulative GPU seconds from Exp1
   `timing.csv` (Figure 5),
-- `speedups` — all 24 paired threshold crossings (Figure 4).
+- `speedups` — all 24 paired threshold crossings (Figure 4),
+- `exp31` — ImageNet-100 final readouts, censor-aware time-to-quality rows,
+  and the independently reported status of the two-GPU covariance-all-reduce
+  demo (Figure 10).
 
 The build fails if any headline claim drifts from the raw CSVs. PCA display
 points are a deterministic 512-point subset of each measured arm/seed cloud.
