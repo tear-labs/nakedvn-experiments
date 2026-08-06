@@ -529,6 +529,21 @@ function drawScaleChart(svg, exp31) {
       x: box.left - 14, y: top + groupH / 2 + 4,
       "text-anchor": "end", fill: COLORS.ink, "font-size": fs(13),
     });
+    /* When neither arm crossed, the bar lengths are the two training budgets,
+       not crossing times \u2014 drawing them invites a comparison that the data
+       does not support. Show the null result as a rule instead. */
+    if (!row.arms.VN.fully_crossed && !row.arms.SIGReg.fully_crossed) {
+      const mid = top + groupH / 2;
+      svg.append(svgEl("line", {
+        x1: box.left, y1: mid, x2: width - box.right, y2: mid,
+        stroke: COLORS.faint, "stroke-dasharray": "5 5",
+      }));
+      text(svg, `neither arm crossed within the ${exp31.epochs}-epoch budget`, {
+        x: (box.left + width - box.right) / 2, y: mid - 7,
+        "text-anchor": "middle", "font-size": fs(11),
+      });
+      return;
+    }
     ["VN", "SIGReg"].forEach((arm, order) => {
       const result = row.arms[arm];
       const value = result.lower_bound_gpu_hours;
