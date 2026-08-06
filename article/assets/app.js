@@ -483,7 +483,12 @@ function drawScaleChart(svg, exp31) {
   svg.replaceChildren();
   const width = 900, height = 470;
   const box = {left: 150 * FS, right: 118, top: 42, bottom: 54 * FS};
-  const rows = exp31.tta;
+  /* A threshold neither arm reached carries no comparison: the only lengths
+     left to draw would be the two training budgets. Those rows are dropped
+     here and disclosed in the caption. */
+  const rows = exp31.tta.filter(
+    (row) => row.arms.VN.fully_crossed || row.arms.SIGReg.fully_crossed,
+  );
   const maximum = Math.max(
     ...rows.flatMap((row) => Object.values(row.arms).map((arm) => arm.lower_bound_gpu_hours)),
   );
@@ -529,21 +534,6 @@ function drawScaleChart(svg, exp31) {
       x: box.left - 14, y: top + groupH / 2 + 4,
       "text-anchor": "end", fill: COLORS.ink, "font-size": fs(13),
     });
-    /* When neither arm crossed, the bar lengths are the two training budgets,
-       not crossing times \u2014 drawing them invites a comparison that the data
-       does not support. Show the null result as a rule instead. */
-    if (!row.arms.VN.fully_crossed && !row.arms.SIGReg.fully_crossed) {
-      const mid = top + groupH / 2;
-      svg.append(svgEl("line", {
-        x1: box.left, y1: mid, x2: width - box.right, y2: mid,
-        stroke: COLORS.faint, "stroke-dasharray": "5 5",
-      }));
-      text(svg, `neither arm crossed within the ${exp31.epochs}-epoch budget`, {
-        x: (box.left + width - box.right) / 2, y: mid - 7,
-        "text-anchor": "middle", "font-size": fs(11),
-      });
-      return;
-    }
     ["VN", "SIGReg"].forEach((arm, order) => {
       const result = row.arms[arm];
       const value = result.lower_bound_gpu_hours;
