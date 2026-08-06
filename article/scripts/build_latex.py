@@ -113,7 +113,7 @@ def provenance_block(data: dict) -> str:
 
 def build_fragments(captions: dict[str, str], data: dict) -> dict[str, str]:
     fragments: dict[str, str] = {"toc": ""}
-    for index in range(1, 10):
+    for index in range(1, 11):
         name = f"fig-{index}"
         fragments[name] = mdtex.figure(
             f"figures/{name}.pdf", captions[name], f"fig:{index}"

@@ -1,0 +1,5 @@
+{
+  "nakedvn_avgfree": 0.0008,
+  "sigreg": 0.001,
+  "provenance": "Transferred from Exp19's frozen-ridge-selected winners (same ViT-S/16 backbone, projector, batch 320, AdamW; dataset-only change Imagenette->IN-100). LR screen skipped by user decision 2026-08-04; see notes.md."
+}

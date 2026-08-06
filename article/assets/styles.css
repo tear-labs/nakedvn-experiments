@@ -454,6 +454,44 @@ input[type="range"] {
 .bar.naked { background: var(--card); }
 #naked-bars:empty { min-height: 274px; }
 
+/* ---- ImageNet-100 scale confirmation (figure 10) ---- */
+.scale-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  font-family: var(--sans);
+}
+#in100-bars:empty { min-height: 430px; }
+.scale-panel {
+  margin: 0;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 rgba(10, 0, 8, 0.18);
+}
+.scale-panel h3 {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-family: var(--sans);
+}
+.scale-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.scale-label { font-size: 11px; color: var(--muted); }
+.bar.censored {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(252, 252, 252, 0.72) 0 5px,
+    rgba(10, 0, 8, 0.10) 5px 10px
+  );
+}
+.bar.vn.censored { background-color: var(--vn); }
+.bar.sigreg.censored { background-color: var(--sigreg); }
+
 /* ---- PCA panels (figure 7) ---- */
 .pca-grid {
   display: grid;
@@ -657,7 +695,7 @@ body[data-error="true"] .fig::after {
 
 /* ---- responsive ---- */
 @media (max-width: 760px) {
-  .fig-panels, .pca-grid { grid-template-columns: 1fr; }
+  .fig-panels, .pca-grid, .scale-bars { grid-template-columns: 1fr; }
   .byline { grid-template-columns: 1fr; gap: 14px; }
   .bar-row { grid-template-columns: 1fr; gap: 6px; }
   .title-block { padding-top: 30px; }

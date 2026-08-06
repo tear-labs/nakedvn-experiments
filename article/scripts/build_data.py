@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -20,6 +21,7 @@ EXP9 = ROOT / "experiments/Exp9--speechcommands-seed-confirm/runs"
 EXP13 = ROOT / "experiments/Exp13--ucf101-20epoch/runs"
 EXP29 = ROOT / "experiments/Exp29--sigreg-distribution-audit/runs"
 EXP30 = ROOT / "experiments/Exp30--measured-2d-geometry/runs"
+EXP31 = ROOT / "experiments/Exp31--imagenet100-vit-time-to-quality/runs"
 
 
 def rows(path: Path) -> list[dict[str, str]]:
@@ -40,6 +42,139 @@ def number(row: dict[str, str], key: str) -> float:
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def optional_number(row: dict[str, str], key: str) -> float | None:
+    value = row.get(key, "")
+    if value == "":
+        return None
+    parsed = float(value)
+    return parsed if math.isfinite(parsed) else None
+
+
+def crossing_count(value: str) -> tuple[int, int]:
+    crossed, total = value.split("/", 1)
+    return int(crossed), int(total)
+
+
+def build_exp31() -> tuple[dict | None, list[Path]]:
+    """Build Figure 10's contract once the committed Exp31 summary exists.
+
+    Exp31 is still running in older checkouts, so an empty header-only summary
+    leaves the existing article buildable. A populated summary makes all three
+    result files mandatory. The bounded DDP demo is reported independently:
+    either its acceptance metrics are validated or its observed failure is
+    carried into the payload without affecting the single-GPU main result.
+    """
+    summary_path = EXP31 / "summary_by_arm.csv"
+    summary_rows = rows(summary_path)
+    if not summary_rows:
+        return None, []
+
+    by_display = {
+        "VN": one(summary_rows, "arm_id", "nakedvn_avgfree"),
+        "SIGReg": one(summary_rows, "arm_id", "sigreg"),
+    }
+    if any(int(row["n"]) != 3 for row in by_display.values()):
+        raise ValueError("Exp31 final arms must contain exactly three seeds")
+
+    final = {}
+    for label, row in by_display.items():
+        final[label] = {
+            "n": int(row["n"]),
+            "epochs": int(float(row["epochs"])),
+            "ridge": number(row, "p100"),
+            "ridge_sd": optional_number(row, "p100_std"),
+            "knn20": number(row, "in100_knn20"),
+            "knn20_sd": optional_number(row, "in100_knn20_std"),
+            "c100_probe": number(row, "c100_probe"),
+            "c100_knn": number(row, "c100_knn"),
+            "eff_rank": number(row, "eff_rank"),
+        }
+
+    tta = []
+    for metric, thresholds in (
+        ("ridge", (0.4, 0.5, 0.6, 0.7)),
+        ("knn20", (0.3, 0.4, 0.5, 0.6)),
+    ):
+        for threshold in thresholds:
+            tag = f"{metric}_{threshold:g}"
+            arms = {}
+            for label, row in by_display.items():
+                crossed, total = crossing_count(row[f"crossed_{tag}"])
+                lower_bound = number(row, f"lower_bound_mean_gpu_hours_to_{tag}")
+                exact_crossers = optional_number(row, f"mean_gpu_hours_to_{tag}")
+                arms[label] = {
+                    "crossed": crossed,
+                    "n": total,
+                    "fully_crossed": crossed == total,
+                    "mean_crossers_gpu_hours": exact_crossers,
+                    "lower_bound_gpu_hours": lower_bound,
+                }
+            tta.append({"metric": metric, "threshold": threshold, "arms": arms})
+
+    paired_path = EXP31 / "paired_speedups.csv"
+    paired = rows(paired_path)
+    jointly_crossed = [
+        row for row in paired
+        if row.get("vn_crossed") == row.get("sigreg_crossed") == "1"
+    ]
+    gpu_speedups = [
+        number(row, "speedup_gpu_seconds") for row in jointly_crossed
+        if optional_number(row, "speedup_gpu_seconds") is not None
+    ]
+
+    ddp_path = EXP31 / "ddp_demo.csv"
+    ddp_rows = rows(ddp_path)
+
+    def unique(kind: str, key: str, value: str) -> dict[str, str]:
+        found = [row for row in ddp_rows if row.get("kind") == kind and row.get(key) == value]
+        if len(found) != 1:
+            raise ValueError(f"expected one Exp31 DDP {kind} {key}={value}, found {len(found)}")
+        return found[0]
+
+    failures = [row for row in ddp_rows if row.get("kind") == "failure"]
+    if failures:
+        if len(failures) != 1 or failures[0].get("accepted") != "0":
+            raise ValueError(f"malformed Exp31 DDP failure rows: {failures}")
+        ddp = {
+            "status": "failed",
+            "stage": failures[0].get("stage", ""),
+            "reason": failures[0].get("reason", ""),
+        }
+    else:
+        fp32 = unique("equiv", "precision", "fp32")
+        fp64 = unique("equiv", "precision", "fp64")
+        sigreg_timing = unique("timing", "objective", "sigreg-ddp")
+        vn_timing = unique("timing", "objective", "vn-cov-ddp")
+        overhead = unique("overhead", "objective", "vn-cov-ddp_vs_sigreg-ddp")
+        fp32_diff, fp64_diff = number(fp32, "rel_diff"), number(fp64, "rel_diff")
+        if fp32_diff >= 1e-5 or fp64_diff >= 1e-9:
+            raise ValueError(f"Exp31 DDP equivalence failed: fp32={fp32_diff}, fp64={fp64_diff}")
+        ddp = {
+            "status": "accepted",
+            "world_size": int(float(vn_timing["world_size"])),
+            "batch_per_gpu": int(float(vn_timing["batch_per_gpu"])),
+            "fp32_rel_diff": fp32_diff,
+            "fp64_rel_diff": fp64_diff,
+            "sigreg_step_ms": number(sigreg_timing, "mean_step_ms"),
+            "vn_step_ms": number(vn_timing, "mean_step_ms"),
+            "overhead_pct": number(overhead, "overhead_pct"),
+        }
+    result = {
+        "hardware": "2× NVIDIA A40",
+        "batch_size": 320,
+        "seeds": 3,
+        "epochs": 80,
+        "final": final,
+        "tta": tta,
+        "joint_crossings": len(jointly_crossed),
+        "gpu_speedup_range": (
+            [min(gpu_speedups), max(gpu_speedups)] if gpu_speedups else []
+        ),
+        "ddp": ddp,
+    }
+    return result, [summary_path, paired_path, ddp_path]
 
 
 def build() -> dict:
@@ -267,6 +402,8 @@ def build() -> dict:
             },
         })
 
+    exp31, exp31_sources = build_exp31()
+
     sources = [
         exp1_summary_path,
         speed_path,
@@ -279,8 +416,9 @@ def build() -> dict:
         geometry_summary_path,
         geometry_points_path,
         *(value[0] for value in modality_sources.values()),
+        *exp31_sources,
     ]
-    return {
+    payload = {
         "headline": {
             "epoch_speed": speed["epochs"],
             "gpu_speed": speed["gpu"],
@@ -300,6 +438,9 @@ def build() -> dict:
             for path in sources
         ],
     }
+    if exp31 is not None:
+        payload["exp31"] = exp31
+    return payload
 
 
 def main() -> None:

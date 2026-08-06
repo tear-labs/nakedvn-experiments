@@ -15,7 +15,7 @@ citation_author: Stambler, Lev
 citation_publication_date: 2026/07/27
 citation_pdf_url: https://research.tearlabs.ai/__naked-vn/naked-vn.pdf
 citation_arxiv_id:
-abstract: Joint-embedding predictive architectures avoid representational collapse through a regularizer; LeJEPA's SIGReg pushes projected features toward an isotropic Gaussian. In a controlled objective swap that keeps the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, we replace SIGReg with a von Neumann entropy term over the normalized embeddings' Gram matrix plus pairwise view alignment. On CIFAR-10/ResNet-18 the VN objective reaches every shared frozen-accuracy threshold in 3–6× fewer epochs and 2.15–4.62× less GPU time, and finishes higher on all five frozen readouts; on Imagenette/ViT-S it is higher on all three (+13.1 ridge points). Cheap screens on tabular, audio, and video data show VN winning each main readout. A projector ablation shows the MLP projector remains important for transfer. The objective family is I-VNE+/VNE's; the contribution is the controlled head-to-head against SIGReg measured as time-to-quality.
+abstract: Joint-embedding predictive architectures avoid representational collapse through a regularizer; LeJEPA's SIGReg pushes projected features toward an isotropic Gaussian. In a controlled objective swap that keeps the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, we replace SIGReg with a von Neumann entropy term over the normalized embeddings' Gram matrix plus pairwise view alignment. On CIFAR-10/ResNet-18 the VN objective reaches every shared frozen-accuracy threshold in 3–6× fewer epochs and 2.15–4.62× less GPU time, and finishes higher on all five frozen readouts. A three-seed ImageNet-100/ViT-S scale-up confirms the result: VN reaches the 14 jointly crossed thresholds in 1.87–3.82× less GPU time and finishes at 65.35% frozen ridge versus 51.51% for SIGReg. Cheap screens on tabular, audio, and video data show VN winning each main readout. A projector ablation shows the MLP projector remains important for transfer. The objective family is I-VNE+/VNE's; the contribution is the controlled head-to-head against SIGReg measured as time-to-quality.
 ---
 
 {{toc}}
@@ -39,6 +39,7 @@ Findings:
 
 - CIFAR-10 / ResNet-18<sup class="fn"><a href="#fn-3">§</a></sup>: VN hits every shared frozen-accuracy threshold in 3–6× fewer epochs, 2.15–4.62× less GPU time.
 - Final frozen readouts: VN higher on all five CIFAR readouts and all three Imagenette / ViT-S readouts (+13.1 ridge points there). 8/8 overall.
+- ImageNet-100 / ViT-S, three seeds: VN reaches the 14 jointly crossed frozen thresholds in 1.87–3.82× less GPU time and finishes at 65.35% ridge / 65.72% kNN, versus 51.51% / 53.33% for SIGReg. Uncrossed cells remain censored.
 - Outside images (tabular, audio, video): VN wins each main readout, but SIGReg wins kNN on tabular and audio. Cheap screens, one seed for tabular — boundary evidence only.
 - The "naked" variant drops the MLP projector entirely. VN still trains, but loses ~4 points on CIFAR-10 and 12.5–15.6 points on CIFAR-100 transfer, so the projector stays in the main recipe (Figure 9, appendix).
 
@@ -119,6 +120,7 @@ Final frozen readouts (Figure 6):
 - CIFAR-10: ridge 91.1 vs 86.0, linear probe 92.1 vs 87.8, kNN 88.9 vs 84.4.
 - CIFAR-100 transfer: kNN 39.0 vs 32.1, probe 46.0 vs 41.7.
 - Imagenette / ViT-S<sup class="fn"><a href="#fn-5">¶</a></sup>: ridge 86.2 vs 73.1; both CIFAR-100 transfer readouts also higher.
+- ImageNet-100 / ViT-S: ridge 65.35 vs 51.51 and kNN 65.72 vs 53.33 (three-seed means). On CIFAR-100 transfer, VN wins ridge 49.46 vs 45.67 while SIGReg wins kNN 34.85 vs 33.62.
 
 {{fig-6}}
 
@@ -154,9 +156,9 @@ Both are shown because they disagree about SIGReg. Either way VN is much higher-
 
 Why wasn't this already known? Mostly chronology: I-VNE+/VNE (2022–23)[@2][@3] predate SIGReg (Nov 2025)[@1], and LeJEPA doesn't cite VNE. Beyond timing, VNE's ImageNet-1k result was mid-table (72.1 vs 74.3 for BYOL[@12], 75.3 for SwAV[@13]), the entropy sign is task-dependent (VNE also reports settings where reducing entropy helps), and a spectral loss needs an eigendecomposition where SIGReg is linear-time and distributed-friendly. SSL papers also report endpoint accuracy at fixed budgets, so time-to-quality — where VN's advantage is largest — mostly went unmeasured.
 
-This note does not establish superiority across domains, scales, batch sizes, or distributed regimes (the largest run is a ViT-S on Imagenette). It does not make spectrum matching equivalent to Gaussian matching, and the objective itself is I-VNE+/VNE's, not ours. Whether the eigendecomposition stays cheap and stable at LeJEPA scale is the next experiment.
+This note does not establish superiority across all domains, batch sizes, or distributed regimes. The largest run is now ImageNet-100 with ViT-S, still far short of ImageNet-1k scale. It does not make spectrum matching equivalent to Gaussian matching, and the objective itself is I-VNE+/VNE's, not ours. A bounded two-A40 DDP demo was not accepted: its oversized full-batch Gram reference blocked the NCCL watchdog before producing equivalence or timing rows. The single-GPU scale result is unaffected, but distributed throughput remains open.
 
-What holds: under matched, separately tuned protocols, swapping SIGReg for VN entropy trains 3–6× faster and produces better frozen representations in both image settings tested.
+What holds: under matched protocols, swapping SIGReg for VN entropy reaches shared frozen-quality thresholds faster and produces better in-domain frozen representations in all three image settings tested. The ImageNet-100 scale-up used learning rates transferred from the separately tuned Imagenette experiment rather than retuning on the larger dataset.
 
 ## Appendix {#appendix}
 
@@ -165,6 +167,10 @@ What holds: under matched, separately tuned protocols, swapping SIGReg for VN en
 **Projector ablation (the "naked" in the title).** VN keeps training with the MLP projector removed — the loss runs directly on backbone features. Quality drops though (Figure 9): ~4 points in-domain (p100 85.9 vs 90.2, kNN 83.1 vs 87.1) and far more on transfer (CIFAR-100 kNN 36.3 vs 48.8, probe 42.6 vs 58.2). The projector looks like part of the generalizing substrate, not an artifact, so it stays in the recipe for both arms.
 
 {{fig-9}}
+
+**Scale confirmation.** We repeated the matched objective swap on ImageNet-100, a 13.4× data scale-up using the same ViT-S/16 recipe: two 224px global plus six 96px local crops, batch 320, AdamW, three seeds per arm, and 80 epochs on A40 GPUs. We transferred the independently selected Imagenette learning rates (VN 8e-4; SIGReg 1e-3) without an ImageNet-100 retune. VN finishes at 65.35 ± 0.22% frozen ridge and 65.72 ± 0.07% kNN, versus 51.51 ± 1.98% and 53.33 ± 2.13%. Across the 14 seed/threshold pairs crossed by both arms, SIGReg/VN GPU-time ratios range from 1.87× to 3.82×. Figure 10 retains uncrossed thresholds as explicit lower bounds; it never imputes a crossing. The separate DDP demo failed before measurement because the 5,120×5,120 full-batch Gram reference blocked NCCL's watchdog, so no distributed-speed claim is made.
+
+{{fig-10}}
 
 **Data.** Every number and figure on this page is read from `data/results.json`, generated from the committed per-run CSVs. The build fails if headline claims drift from the raw data.
 

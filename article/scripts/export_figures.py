@@ -21,7 +21,7 @@ import build_single
 
 SITE = Path(__file__).resolve().parents[1]
 OUT_DIR = SITE / "latex" / "figures"
-FIGURES = [f"fig-{index}" for index in range(1, 10)]
+FIGURES = [f"fig-{index}" for index in range(1, 11)]
 
 EXTRA_CSS = """
 body { margin: 0; background: #fff; width: 760px; }
@@ -138,6 +138,7 @@ def main() -> None:
         page.wait_for_selector("#curve-chart path")
         page.wait_for_selector(".katex")
         page.wait_for_selector("#naked-bars .bar")
+        page.wait_for_selector("#in100-bars .bar")
         page.wait_for_timeout(400)
 
         styles = page.evaluate(

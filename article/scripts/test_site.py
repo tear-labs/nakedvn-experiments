@@ -101,7 +101,33 @@ def check_data() -> None:
         assert value > data["projector"]["Naked"][label]
     close(data["projector"]["MLP"]["C10 p100"], 0.9017)
     close(data["projector"]["Naked"]["C100 probe"], 0.4263)
-    assert len(data["provenance"]) == 13
+    if "exp31" in data:
+        exp31 = data["exp31"]
+        assert exp31["seeds"] == 3 and exp31["epochs"] == 80
+        assert len(exp31["tta"]) == 8
+        assert all(
+            arm["n"] == 3 and arm["lower_bound_gpu_hours"] > 0
+            for point in exp31["tta"]
+            for arm in point["arms"].values()
+        )
+        close(exp31["final"]["VN"]["ridge"], 0.6534666419029236)
+        close(exp31["final"]["SIGReg"]["ridge"], 0.5150666435559591)
+        close(exp31["final"]["VN"]["knn20"], 0.6572)
+        close(exp31["final"]["SIGReg"]["knn20"], 0.5333333333333333)
+        assert exp31["joint_crossings"] == 14
+        close(exp31["gpu_speedup_range"][0], 1.8738560675903644)
+        close(exp31["gpu_speedup_range"][1], 3.8248787180605053)
+        assert exp31["ddp"]["status"] in {"accepted", "failed"}
+        if exp31["ddp"]["status"] == "accepted":
+            assert exp31["ddp"]["world_size"] == 2
+            assert exp31["ddp"]["fp32_rel_diff"] < 1e-5
+            assert exp31["ddp"]["fp64_rel_diff"] < 1e-9
+        else:
+            assert exp31["ddp"]["stage"] == "equivalence"
+            assert "watchdog" in exp31["ddp"]["reason"].lower()
+        assert len(data["provenance"]) == 16
+    else:
+        assert len(data["provenance"]) == 13
 
 
 def check_html() -> None:
@@ -114,14 +140,14 @@ def check_html() -> None:
     assert audit.sections == SECTIONS, audit.sections
     assert audit.paragraphs >= 18, audit.paragraphs
     assert audit.list_items >= 30, audit.list_items
-    assert audit.figcaptions >= 9, audit.figcaptions
+    assert audit.figcaptions >= 10, audit.figcaptions
     required = {
         "main", *SECTIONS,
         "spectrum", "curve-chart", "speedup-chart", "pareto-chart",
         "result-bars", "pca-sigreg", "pca-vn",
         "eigenspectrum-chart", "rank-chart", "modality-rows", "provenance",
-        "naked-bars",
-        *(f"fig-{index}" for index in range(1, 10)), "table-1",
+        "naked-bars", "in100-bars",
+        *(f"fig-{index}" for index in range(1, 11)), "table-1",
         *(f"ref-{index}" for index in range(1, 25)),
     }
     assert required <= audit.ids, required - audit.ids

@@ -17061,6 +17061,220 @@
     {
       "path": "experiments/Exp13--ucf101-20epoch/runs/summary_by_arm.csv",
       "sha256": "243ebe2417d545ac8cb7d82eecb9ff17ac8c1aff7e9fdaef5519c90f6633b89d"
+    },
+    {
+      "path": "experiments/Exp31--imagenet100-vit-time-to-quality/runs/summary_by_arm.csv",
+      "sha256": "61c5ecb5f3d03be312b24b873a03eee5e36b17e1b799c4d0027fb46a74656116"
+    },
+    {
+      "path": "experiments/Exp31--imagenet100-vit-time-to-quality/runs/paired_speedups.csv",
+      "sha256": "6689b3ff18b0e5675eb716faf9f444253a0fa391e5f3ffa7d48e238c809a8ca3"
+    },
+    {
+      "path": "experiments/Exp31--imagenet100-vit-time-to-quality/runs/ddp_demo.csv",
+      "sha256": "92595037d86c4f05e927b85dcc72ac323778eccb96c6d0e1c16f0e1d0f385c84"
     }
-  ]
+  ],
+  "exp31": {
+    "hardware": "2\u00d7 NVIDIA A40",
+    "batch_size": 320,
+    "seeds": 3,
+    "epochs": 80,
+    "final": {
+      "VN": {
+        "n": 3,
+        "epochs": 80,
+        "ridge": 0.6534666419029236,
+        "ridge_sd": 0.0021571675096956804,
+        "knn20": 0.6572,
+        "knn20_sd": 0.0006928203230275387,
+        "c100_probe": 0.49459999799728394,
+        "c100_knn": 0.33623332778612774,
+        "eff_rank": 248.4166005452474
+      },
+      "SIGReg": {
+        "n": 3,
+        "epochs": 80,
+        "ridge": 0.5150666435559591,
+        "ridge_sd": 0.019800343951703346,
+        "knn20": 0.5333333333333333,
+        "knn20_sd": 0.021306649979134038,
+        "c100_probe": 0.45670000712076825,
+        "c100_knn": 0.3485333323478699,
+        "eff_rank": 163.42706298828125
+      }
+    },
+    "tta": [
+      {
+        "metric": "ridge",
+        "threshold": 0.4,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 1.9837808159722221,
+            "lower_bound_gpu_hours": 1.9837808159722221
+          },
+          "SIGReg": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 5.632186073495371,
+            "lower_bound_gpu_hours": 5.632186073495371
+          }
+        }
+      },
+      {
+        "metric": "ridge",
+        "threshold": 0.5,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 2.9692767534722226,
+            "lower_bound_gpu_hours": 2.9692767534722226
+          },
+          "SIGReg": {
+            "crossed": 2,
+            "n": 3,
+            "fully_crossed": false,
+            "mean_crossers_gpu_hours": 9.188252122395832,
+            "lower_bound_gpu_hours": 9.873437615740741
+          }
+        }
+      },
+      {
+        "metric": "ridge",
+        "threshold": 0.6,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 5.922597034143519,
+            "lower_bound_gpu_hours": 5.922597034143519
+          },
+          "SIGReg": {
+            "crossed": 0,
+            "n": 3,
+            "fully_crossed": false,
+            "mean_crossers_gpu_hours": null,
+            "lower_bound_gpu_hours": 11.288595824652779
+          }
+        }
+      },
+      {
+        "metric": "ridge",
+        "threshold": 0.7,
+        "arms": {
+          "VN": {
+            "crossed": 0,
+            "n": 3,
+            "fully_crossed": false,
+            "mean_crossers_gpu_hours": null,
+            "lower_bound_gpu_hours": 11.868288544560182
+          },
+          "SIGReg": {
+            "crossed": 0,
+            "n": 3,
+            "fully_crossed": false,
+            "mean_crossers_gpu_hours": null,
+            "lower_bound_gpu_hours": 11.288595824652779
+          }
+        }
+      },
+      {
+        "metric": "knn20",
+        "threshold": 0.3,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 1.486861394675926,
+            "lower_bound_gpu_hours": 1.486861394675926
+          },
+          "SIGReg": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 2.8231372453703703,
+            "lower_bound_gpu_hours": 2.8231372453703703
+          }
+        }
+      },
+      {
+        "metric": "knn20",
+        "threshold": 0.4,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 1.486861394675926,
+            "lower_bound_gpu_hours": 1.486861394675926
+          },
+          "SIGReg": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 4.691484748263889,
+            "lower_bound_gpu_hours": 4.691484748263889
+          }
+        }
+      },
+      {
+        "metric": "knn20",
+        "threshold": 0.5,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 2.9692767534722226,
+            "lower_bound_gpu_hours": 2.9692767534722226
+          },
+          "SIGReg": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 8.456304270833334,
+            "lower_bound_gpu_hours": 8.456304270833334
+          }
+        }
+      },
+      {
+        "metric": "knn20",
+        "threshold": 0.6,
+        "arms": {
+          "VN": {
+            "crossed": 3,
+            "n": 3,
+            "fully_crossed": true,
+            "mean_crossers_gpu_hours": 5.922597034143519,
+            "lower_bound_gpu_hours": 5.922597034143519
+          },
+          "SIGReg": {
+            "crossed": 0,
+            "n": 3,
+            "fully_crossed": false,
+            "mean_crossers_gpu_hours": null,
+            "lower_bound_gpu_hours": 11.288595824652779
+          }
+        }
+      }
+    ],
+    "joint_crossings": 14,
+    "gpu_speedup_range": [
+      1.8738560675903644,
+      3.8248787180605053
+    ],
+    "ddp": {
+      "status": "failed",
+      "stage": "equivalence",
+      "reason": "NCCL watchdog during full-batch Gram eigendecomposition"
+    }
+  }
 }

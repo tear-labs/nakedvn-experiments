@@ -478,6 +478,53 @@ function nakedBars(data) {
   }
 }
 
+/* ---- figure 10: ImageNet-100 time to frozen quality ---- */
+function in100Bars(data) {
+  const target = document.querySelector("#in100-bars");
+  if (!target || !data.exp31) return;
+  const metricLabels = {ridge: "Frozen ridge", knn20: "Cosine kNN-20"};
+  const armSpecs = [["VN", "vn"], ["SIGReg", "sigreg"]];
+  const maximum = Math.max(
+    ...data.exp31.tta.flatMap((row) =>
+      Object.values(row.arms).map((arm) => arm.lower_bound_gpu_hours)
+    ),
+  );
+  for (const metric of ["ridge", "knn20"]) {
+    const panel = document.createElement("section");
+    panel.className = "scale-panel";
+    const heading = document.createElement("h3");
+    heading.textContent = metricLabels[metric];
+    panel.append(heading);
+    for (const point of data.exp31.tta.filter((row) => row.metric === metric)) {
+      const row = document.createElement("div");
+      row.className = "scale-row";
+      const label = document.createElement("div");
+      label.className = "scale-label";
+      label.textContent = `${Math.round(point.threshold * 100)}%`;
+      const bars = document.createElement("div");
+      bars.className = "bar-pair";
+      for (const [armName, cls] of armSpecs) {
+        const result = point.arms[armName];
+        const value = result.lower_bound_gpu_hours;
+        const censored = result.crossed < result.n;
+        const bar = document.createElement("div");
+        bar.className = `bar ${cls}${censored ? " censored" : ""}`;
+        bar.style.width = `${Math.max(18, value / maximum * 100)}%`;
+        const prefix = censored ? "≥" : "";
+        const count = censored ? ` · ${result.crossed}/${result.n}` : "";
+        bar.textContent = `${armName} ${prefix}${value.toFixed(1)} h${count}`;
+        bar.title = censored
+          ? `${result.crossed}/${result.n} seeds crossed; ${value.toFixed(2)} GPU-hours is a right-censored lower bound on the mean.`
+          : `All ${result.n} seeds crossed in a mean ${value.toFixed(2)} GPU-hours.`;
+        bars.append(bar);
+      }
+      row.append(label, bars);
+      panel.append(row);
+    }
+    target.append(panel);
+  }
+}
+
 /* ---- table 1: other domains ---- */
 function modalities(data) {
   const body = document.querySelector("#modality-rows");
@@ -536,6 +583,7 @@ async function main() {
   geometryControls(data);
   spectraControls(data);
   nakedBars(data);
+  in100Bars(data);
   modalities(data);
   provenance(data);
 }
