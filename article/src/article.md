@@ -154,11 +154,11 @@ Both are shown because they disagree about SIGReg. Either way VN is much higher-
 
 ## Discussion {#discussion}
 
-Why hadn't anyone run this comparison? Partly timing: I-VNE+ and VNE[@2][@3] landed in 2022–23, SIGReg in late 2025[@1], and LeJEPA doesn't cite either. There were also reasons to pass on it. VNE's ImageNet-1k number was mid-table (72.1, against 74.3 for BYOL[@12] and 75.3 for SwAV[@13]), the entropy term helps in some settings and hurts in others, and a per-batch eigendecomposition looks expensive next to a linear-time sliced test. The bigger reason is how the field measures. Accuracy at a fixed epoch budget is the one number where VN looks least impressive.
+Nobody had run this comparison. VNE[@2][@3] predates SIGReg[@1] by three years, LeJEPA doesn't cite it, and its ImageNet-1k number was mid-table (72.1, against 74.3 for BYOL[@12] and 75.3 for SwAV[@13]). Fixed-budget accuracy, the field's default report, is also where VN looks weakest.
 
-The claim here is narrow. Hold the pipeline fixed, tune both arms separately, and VN reaches the same frozen accuracy in less GPU time and finishes higher, in all three image settings we ran.
+The claim is narrow: same pipeline, both arms tuned separately, VN hits the same frozen accuracy in less GPU time and ends higher, in all three image settings.
 
-Plenty is still untested. The largest model here is a ViT-S on ImageNet-100, well short of the scale LeJEPA targets, and it reused learning rates from Imagenette instead of retuning. We never ran it distributed. The objective isn't ours either: I-VNE+ and VNE got there first, and a VN win means the Gaussian target isn't necessary in these settings, not that it is wrong. Whether the eigendecomposition stays cheap and stable at larger batch and model size is the next thing to find out.
+Limits: ViT-S on ImageNet-100 is the largest run, its learning rates came from Imagenette without a retune, we never ran it distributed, and the objective is I-VNE+/VNE's. We ran the comparison, not the idea.
 
 ## Appendix {#appendix}
 
