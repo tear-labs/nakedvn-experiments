@@ -154,11 +154,11 @@ Both are shown because they disagree about SIGReg. Either way VN is much higher-
 
 ## Discussion {#discussion}
 
-Why wasn't this already known? Mostly chronology: I-VNE+/VNE (2022–23)[@2][@3] predate SIGReg (Nov 2025)[@1], and LeJEPA doesn't cite VNE. Beyond timing, VNE's ImageNet-1k result was mid-table (72.1 vs 74.3 for BYOL[@12], 75.3 for SwAV[@13]), the entropy sign is task-dependent (VNE also reports settings where reducing entropy helps), and a spectral loss needs an eigendecomposition where SIGReg is linear-time and distributed-friendly. SSL papers also report endpoint accuracy at fixed budgets, so time-to-quality — where VN's advantage is largest — mostly went unmeasured.
+Why wasn't this already known? Mostly chronology: I-VNE+/VNE (2022–23)[@2][@3] predate SIGReg (Nov 2025)[@1], and LeJEPA doesn't cite VNE. It also had reasons to look unpromising — VNE's ImageNet-1k result was mid-table (72.1 vs 74.3 for BYOL[@12], 75.3 for SwAV[@13]), the entropy sign is task-dependent, and a spectral loss needs an eigendecomposition where SIGReg is linear-time. And SSL papers report endpoint accuracy at a fixed budget, which is exactly where VN's advantage is smallest.
 
-This note does not establish superiority across all domains, batch sizes, or distributed regimes. The largest run is now ImageNet-100 with ViT-S, still far short of ImageNet-1k scale. It does not make spectrum matching equivalent to Gaussian matching, and the objective itself is I-VNE+/VNE's, not ours. A bounded two-A40 DDP demo was not accepted: its oversized full-batch Gram reference blocked the NCCL watchdog before producing equivalence or timing rows. The single-GPU scale result is unaffected, but distributed throughput remains open.
+What holds: under matched protocols, swapping SIGReg for VN entropy reaches shared frozen-quality thresholds faster and produces better in-domain frozen representations in all three image settings tested.
 
-What holds: under matched protocols, swapping SIGReg for VN entropy reaches shared frozen-quality thresholds faster and produces better in-domain frozen representations in all three image settings tested. The ImageNet-100 scale-up used learning rates transferred from the separately tuned Imagenette experiment rather than retuning on the larger dataset.
+What doesn't: the objective is I-VNE+/VNE's, not ours, and a VN win says the stronger Gaussian target isn't needed here, not that it is wrong. The largest run is ImageNet-100 with ViT-S — far short of ImageNet-1k — and it reused learning rates transferred from Imagenette rather than retuning. Distributed throughput is untested.
 
 ## Appendix {#appendix}
 
@@ -168,7 +168,7 @@ What holds: under matched protocols, swapping SIGReg for VN entropy reaches shar
 
 {{fig-9}}
 
-**Scale confirmation.** We repeated the matched objective swap on ImageNet-100, a 13.4× data scale-up using the same ViT-S/16 recipe: two 224px global plus six 96px local crops, batch 320, AdamW, three seeds per arm, and 80 epochs on A40 GPUs. We transferred the independently selected Imagenette learning rates (VN 8e-4; SIGReg 1e-3) without an ImageNet-100 retune. VN finishes at 65.35 ± 0.22% frozen ridge and 65.72 ± 0.07% kNN, versus 51.51 ± 1.98% and 53.33 ± 2.13%. Across the 14 seed/threshold pairs crossed by both arms, SIGReg/VN GPU-time ratios range from 1.87× to 3.82×. Figure 10 retains uncrossed thresholds as explicit lower bounds; it never imputes a crossing. The separate DDP demo failed before measurement because the 5,120×5,120 full-batch Gram reference blocked NCCL's watchdog, so no distributed-speed claim is made.
+**Scale confirmation.** We repeated the matched objective swap on ImageNet-100, a 13.4× data scale-up using the same ViT-S/16 recipe: two 224px global plus six 96px local crops, batch 320, AdamW, three seeds per arm, and 80 epochs on A40 GPUs. We transferred the independently selected Imagenette learning rates (VN 8e-4; SIGReg 1e-3) without an ImageNet-100 retune. VN finishes at 65.35 ± 0.22% frozen ridge and 65.72 ± 0.07% kNN, versus 51.51 ± 1.98% and 53.33 ± 2.13%. Across the 14 seed/threshold pairs crossed by both arms, SIGReg/VN GPU-time ratios range from 1.87× to 3.82×. Figure 10 retains uncrossed thresholds as explicit lower bounds; it never imputes a crossing.
 
 {{fig-10}}
 
