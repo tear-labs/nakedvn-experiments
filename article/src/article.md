@@ -154,11 +154,11 @@ Both are shown because they disagree about SIGReg. Either way VN is much higher-
 
 ## Discussion {#discussion}
 
-Why wasn't this already known? Mostly chronology: I-VNE+/VNE (2022–23)[@2][@3] predate SIGReg (Nov 2025)[@1], and LeJEPA doesn't cite VNE. It also had reasons to look unpromising — VNE's ImageNet-1k result was mid-table (72.1 vs 74.3 for BYOL[@12], 75.3 for SwAV[@13]), the entropy sign is task-dependent, and a spectral loss needs an eigendecomposition where SIGReg is linear-time. And SSL papers report endpoint accuracy at a fixed budget, which is exactly where VN's advantage is smallest.
+Why hadn't anyone run this comparison? Partly timing: I-VNE+ and VNE[@2][@3] landed in 2022–23, SIGReg in late 2025[@1], and LeJEPA doesn't cite either. There were also reasons to pass on it. VNE's ImageNet-1k number was mid-table (72.1, against 74.3 for BYOL[@12] and 75.3 for SwAV[@13]), the entropy term helps in some settings and hurts in others, and a per-batch eigendecomposition looks expensive next to a linear-time sliced test. The bigger reason is how the field measures. Accuracy at a fixed epoch budget is the one number where VN looks least impressive.
 
-What holds: under matched protocols, swapping SIGReg for VN entropy reaches shared frozen-quality thresholds faster and produces better in-domain frozen representations in all three image settings tested.
+The claim here is narrow. Hold the pipeline fixed, tune both arms separately, and VN reaches the same frozen accuracy in less GPU time and finishes higher, in all three image settings we ran.
 
-What doesn't: the objective is I-VNE+/VNE's, not ours, and a VN win says the stronger Gaussian target isn't needed here, not that it is wrong. The largest run is ImageNet-100 with ViT-S — far short of ImageNet-1k — and it reused learning rates transferred from Imagenette rather than retuning. Distributed throughput is untested.
+Plenty is still untested. The largest model here is a ViT-S on ImageNet-100, well short of the scale LeJEPA targets, and it reused learning rates from Imagenette instead of retuning. We never ran it distributed. The objective isn't ours either: I-VNE+ and VNE got there first, and a VN win means the Gaussian target isn't necessary in these settings, not that it is wrong. Whether the eigendecomposition stays cheap and stable at larger batch and model size is the next thing to find out.
 
 ## Appendix {#appendix}
 
