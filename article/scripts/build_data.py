@@ -16,9 +16,6 @@ OUT = SITE / "data" / "results.json"
 EXP1 = ROOT / "experiments/Exp1--cifar-vn-objective-swap/runs"
 EXP3 = ROOT / "experiments/Exp3--projector-removal-ablation/runs"
 EXP19 = ROOT / "experiments/Exp19--imagenette-vit-gpu-pipeline/runs"
-EXP5 = ROOT / "experiments/Exp5--tabular-scarf-vn-objective-swap/runs"
-EXP9 = ROOT / "experiments/Exp9--speechcommands-seed-confirm/runs"
-EXP13 = ROOT / "experiments/Exp13--ucf101-20epoch/runs"
 EXP29 = ROOT / "experiments/Exp29--sigreg-distribution-audit/runs"
 EXP30 = ROOT / "experiments/Exp30--measured-2d-geometry/runs"
 EXP31 = ROOT / "experiments/Exp31--imagenet100-vit-time-to-quality/runs"
@@ -381,27 +378,6 @@ def build() -> dict:
         if 100 * (projector["MLP"][label] - projector["Naked"][label]) < 10:
             raise ValueError("projector transfer gap dropped below 10 points")
 
-    modality_sources = {
-        "CoverType": (EXP5 / "summary_by_arm.csv", "probe", "primary_value"),
-        "Speech Commands": (EXP9 / "summary_by_arm.csv", "frozen", "mean_frozen_accuracy"),
-        "UCF101": (EXP13 / "summary_by_arm.csv", "frozen", "mean_frozen_accuracy"),
-    }
-    modalities = []
-    for domain, (path, readout, column) in modality_sources.items():
-        items = rows(path)
-        base = one(items, "arm_id", "sigreg")
-        candidate = one(items, "arm_id", "vn")
-        modalities.append({
-            "domain": domain,
-            "readout": readout,
-            "n": int(candidate["n"]),
-            "main": {"SIGReg": number(base, column), "VN": number(candidate, column)},
-            "knn": {
-                "SIGReg": number(base, "mean_knn20"),
-                "VN": number(candidate, "mean_knn20"),
-            },
-        })
-
     exp31, exp31_sources = build_exp31()
 
     sources = [
@@ -415,7 +391,6 @@ def build() -> dict:
         exp19_path,
         geometry_summary_path,
         geometry_points_path,
-        *(value[0] for value in modality_sources.values()),
         *exp31_sources,
     ]
     payload = {
@@ -432,7 +407,6 @@ def build() -> dict:
         "image_results": {"ResNet-18": cifar_final, "ViT-S": vit_final},
         "projector": projector,
         "geometry": {"summary": geometry_summary, "points": geometry},
-        "modalities": modalities,
         "provenance": [
             {"path": str(path.relative_to(ROOT)), "sha256": digest(path)}
             for path in sources

@@ -16968,47 +16968,6 @@
       }
     }
   },
-  "modalities": [
-    {
-      "domain": "CoverType",
-      "readout": "probe",
-      "n": 1,
-      "main": {
-        "SIGReg": 0.7563143808679639,
-        "VN": 0.757390084593341
-      },
-      "knn": {
-        "SIGReg": 0.8239804480090875,
-        "VN": 0.812655439188317
-      }
-    },
-    {
-      "domain": "Speech Commands",
-      "readout": "frozen",
-      "n": 3,
-      "main": {
-        "SIGReg": 0.2909889444192034,
-        "VN": 0.3208844464637286
-      },
-      "knn": {
-        "SIGReg": 0.28686960472512496,
-        "VN": 0.24828108435559595
-      }
-    },
-    {
-      "domain": "UCF101",
-      "readout": "frozen",
-      "n": 3,
-      "main": {
-        "SIGReg": 0.25953199880754696,
-        "VN": 0.3009776108040041
-      },
-      "knn": {
-        "SIGReg": 0.1963669210151107,
-        "VN": 0.2420261031383263
-      }
-    }
-  ],
   "provenance": [
     {
       "path": "experiments/Exp1--cifar-vn-objective-swap/runs/summary_by_arm.csv",
@@ -17049,18 +17008,6 @@
     {
       "path": "experiments/Exp30--measured-2d-geometry/runs/geometry_points.csv",
       "sha256": "a726ac9f7a49a220e349399a40178ef7dcce0b1946397de3ba97f9da888c7b37"
-    },
-    {
-      "path": "experiments/Exp5--tabular-scarf-vn-objective-swap/runs/summary_by_arm.csv",
-      "sha256": "4848a25b4a80df5e418388f43efc50328d4316f86be0cfee9c9c7b4a7b974d5f"
-    },
-    {
-      "path": "experiments/Exp9--speechcommands-seed-confirm/runs/summary_by_arm.csv",
-      "sha256": "1c544554605a4c9346777e43776800c124470275239a68d7035582ab7331b25e"
-    },
-    {
-      "path": "experiments/Exp13--ucf101-20epoch/runs/summary_by_arm.csv",
-      "sha256": "243ebe2417d545ac8cb7d82eecb9ff17ac8c1aff7e9fdaef5519c90f6633b89d"
     },
     {
       "path": "experiments/Exp31--imagenet100-vit-time-to-quality/runs/summary_by_arm.csv",

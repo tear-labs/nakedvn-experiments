@@ -21,14 +21,14 @@ article is generated from.
 |---|---|
 | `Exp1--cifar-vn-objective-swap` | CIFAR-10 ResNet-18 head-to-head — Figures 3, 4, 5, 6 (ResNet-18 panel), 8b; headline speedups |
 | `Exp3--projector-removal-ablation` | Projector-removal ablation (appendix numbers) |
-| `Exp5--tabular-scarf-vn-objective-swap` | Table 1, CoverType (tabular/SCARF) |
-| `Exp9--speechcommands-seed-confirm` | Table 1, Speech Commands (audio) |
-| `Exp13--ucf101-20epoch` | Table 1, UCF101 (video) |
 | `Exp19--imagenette-vit-gpu-pipeline` | Imagenette ViT-S — Figure 6 (ViT-S panel), +13.1 ridge headline |
 | `Exp29--sigreg-distribution-audit` | Figure 8a — eigenspectra / effective-rank audit of Exp1 checkpoints |
 | `Exp30--measured-2d-geometry` | Figure 7 — measured 2D PCA geometry of Exp1 checkpoints |
 | `Exp31--imagenet100-vit-time-to-quality` | ImageNet-100 ViT-S scale-up — Figure 10; 65.35% vs 51.51% frozen ridge, 1.87–3.82× less GPU time |
 | `Exp2`, `Exp6`, `Exp10` | Provenance only — the predecessors and gate parents the folders above reference (see [experiments/README.md](experiments/README.md)) |
+
+Exp5, Exp9, and Exp13 preserve earlier non-image screens. They remain public
+for provenance but are not part of the current article.
 
 `experiments/collect_all.py` regenerates the cross-experiment table
 (`experiments/summary.csv` / `summary.md`) from the registered
@@ -109,7 +109,7 @@ uv run python collect_results.py   # parse logs/ into runs/ and RESULTS.md
 Cheap local checks that need no GPU:
 
 ```bash
-uv run pytest experiments/*/test_*.py
+uv run --extra dev python experiments/test_all.py
 uv run python experiments/Exp19--imagenette-vit-gpu-pipeline/verify_provenance.py
 ```
 
@@ -121,14 +121,14 @@ arXiv ([article/SUBMISSION.md](article/SUBMISSION.md) has the checklist and
 the post-announcement steps for wiring in the arXiv ID).
 
 ```bibtex
-@misc{stambler2026nakedvn,
-  title       = {Naked Von Neumann: VN Entropy is Better and Faster for JEPA},
-  author      = {Stambler, Lev},
-  year        = {2026},
-  month       = {July},
+@techreport{Stambler_Naked_Von_Neumann_2026,
+  author = {Stambler, Lev},
   institution = {Tear Labs},
-  url         = {https://research.tearlabs.ai/naked-vn/},
-  note        = {arXiv ID pending}
+  month = jul,
+  note = {arXiv ID pending; add an identifiers entry (type: other, value: arXiv:NNNN.NNNNN) once announced.},
+  title = {{Naked Von Neumann: VN Entropy is Better and Faster for JEPA}},
+  url = {https://research.tearlabs.ai/naked-vn/},
+  year = {2026}
 }
 ```
 

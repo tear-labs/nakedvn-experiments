@@ -426,7 +426,6 @@ input[type="range"] {
 /* reserve the populated height while data/results.json is in flight,
    so the page does not shift when the bars render */
 .result-bars:empty { min-height: 346px; }
-#table-1 .table-wrap { min-height: 200px; }
 .legend:empty { min-height: 20px; }
 .bar-row {
   display: grid;
@@ -493,7 +492,6 @@ input[type="range"] {
 }
 
 /* ---- tables ---- */
-.compare-wrap, .table-wrap { overflow-x: auto; margin: 1.6em auto; }
 table {
   border-collapse: collapse;
   width: 100%;
@@ -518,21 +516,6 @@ thead th {
 tbody th { font-weight: 700; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.best { font-weight: 700; }
-.compare thead .vn-head, .compare thead .sig-head { color: var(--ink); }
-.compare thead .vn-head::before, .compare thead .sig-head::before {
-  content: "";
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 6px;
-  border: 2px solid var(--ink);
-  vertical-align: -1px;
-}
-.compare thead .vn-head::before { background: var(--vn); }
-.compare thead .sig-head::before { background: var(--sigreg); }
-#modality-rows td { text-align: right; font-variant-numeric: tabular-nums; }
-#modality-rows td:first-child, #modality-rows td:nth-child(2) { text-align: left; }
-
 /* ---- footnotes ---- */
 sup.fn a {
   font-family: var(--sans);
@@ -717,7 +700,7 @@ body[data-error="true"] .fig::after {
   article { max-width: none; padding-bottom: 0; }
   main { padding-bottom: 0; margin-bottom: 0; }
 
-  figure, figcaption, table, .compare-wrap, .provenance, .bibtex, .equation {
+  figure, figcaption, table, .provenance, .bibtex, .equation {
     break-inside: avoid;
   }
   h2, h3 { break-after: avoid; }

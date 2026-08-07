@@ -34,7 +34,7 @@ Edit `src/article.md` — plain Markdown:
 - **Citations**: `[@N]` anywhere in prose → a numbered hover-titled link to
   entry N of the `## References` list (a plain Markdown ordered list; ids and
   hover titles are generated). The build fails on a cite without an entry.
-- **Figures**: `{{fig-1}}` … `{{fig-10}}`, `{{table-1}}`, `{{toc}}`,
+- **Figures**: `{{fig-1}}` … `{{fig-10}}`, `{{toc}}`,
   `{{provenance}}` on their own line place the interactive figures. Captions
   live with their shells in `src/fragments.html`.
 - **Title / deck / byline / meta**: the front matter block at the top.
@@ -80,8 +80,8 @@ points are a deterministic 512-point subset of each measured arm/seed cloud.
 For the citable preprint (arXiv submission / `citation_pdf_url`), the article
 markdown is converted to proper LaTeX by [mdtex](https://github.com/tear-labs/mdtex)
 and compiled: figures are exported from the live page as vector PDFs via
-headless Chromium, Table 1 and the provenance appendix are generated natively
-from `data/results.json`, and the tarball is validated with a clean-room
+headless Chromium, the provenance appendix is generated natively from
+`data/results.json`, and the tarball is validated with a clean-room
 latexmk compile:
 
 ```bash
@@ -124,6 +124,10 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 Open `http://localhost:8000/`. The page fetches `data/results.json` at load
 time, so it must be served over HTTP rather than opened as a file.
+
+After running the LaTeX build, the watch-mode server also exposes the canonical
+PDF at `http://localhost:8000/naked-vn.pdf` (backed by
+`dist/naked-vn.pdf`).
 
 ## Share (tunnel)
 

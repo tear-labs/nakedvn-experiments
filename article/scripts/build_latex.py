@@ -1,8 +1,8 @@
 """Build the arXiv LaTeX preprint from the article markdown via mdtex.
 
 Pipeline: export the rendered figures as vector PDFs, extract and patch the
-figure captions from src/fragments.html, generate Table 1 and the provenance
-appendix natively from data/results.json, convert src/article.md with mdtex,
+figure captions from src/fragments.html, generate the provenance appendix
+natively from data/results.json, convert src/article.md with mdtex,
 compile with latexmk, and package dist/arxiv-src.tar.gz for submission. The
 compiled PDF becomes dist/naked-vn.pdf — the canonical PDF for both arXiv and
 the deployed `citation_pdf_url`.
@@ -10,7 +10,6 @@ the deployed `citation_pdf_url`.
 Run:
     uv run --with playwright --with pypdf --extra story \
       python article/scripts/build_latex.py
-(from a checkout, substitute `--with /path/to/mdtex`)
 """
 from __future__ import annotations
 
@@ -25,14 +24,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_figures
-
 import mdtex
 
 SITE = Path(__file__).resolve().parents[1]
 LATEX = SITE / "latex"
 DIST = SITE / "dist"
 REPO_URL = "https://github.com/tear-labs/nakedvn-experiments"
-
 # Interactive-only caption sentences, removed for print (asserted to exist so
 # fragment edits fail loudly here rather than drifting silently).
 CAPTION_PATCHES = {
@@ -53,7 +50,7 @@ def load_captions() -> dict[str, str]:
     fragments = {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
     captions: dict[str, str] = {}
     for name, html in fragments.items():
-        match = re.search(r"<figcaption>(.*?)</figcaption>", html, re.S)
+        match = re.search(r"<figcaption>(.*?)</figcaption>", html, re.DOTALL)
         if not match:
             continue
         caption = re.sub(r'<span class="fig-num">.*?</span>\s*', "", match.group(1))
@@ -65,37 +62,6 @@ def load_captions() -> dict[str, str]:
     return captions
 
 
-def modality_table(data: dict, caption_tex: str) -> str:
-    def cell(value: float, best: bool) -> str:
-        text = f"{value * 100:.1f}"
-        return f"\\textbf{{{text}}}" if best else text
-
-    rows = []
-    for row in data["modalities"]:
-        main, knn = row["main"], row["knn"]
-        rows.append(
-            " & ".join(
-                [
-                    mdtex.escape_tex(row["domain"]),
-                    mdtex.escape_tex(row["readout"]),
-                    cell(main["VN"], main["VN"] > main["SIGReg"]),
-                    cell(main["SIGReg"], main["SIGReg"] > main["VN"]),
-                    cell(knn["VN"], knn["VN"] > knn["SIGReg"]),
-                    cell(knn["SIGReg"], knn["SIGReg"] > knn["VN"]),
-                ]
-            )
-            + " \\\\"
-        )
-    body = "\n".join(rows)
-    return (
-        "\\begin{table}[t]\n\\centering\n"
-        "\\begin{tabular}{@{}llrrrr@{}}\n\\toprule\n"
-        "Domain & Readout & VN & SIGReg & VN kNN & SIGReg kNN \\\\\n"
-        "\\midrule\n" + body + "\n\\bottomrule\n\\end{tabular}\n"
-        f"\\caption{{{caption_tex}}}\n\\label{{tab:modalities}}\n\\end{{table}}"
-    )
-
-
 def provenance_block(data: dict) -> str:
     rows = "\n".join(
         "\\texttt{" + mdtex.escape_tex(row["path"]) + "} & \\texttt{"
@@ -103,11 +69,32 @@ def provenance_block(data: dict) -> str:
         for row in data["provenance"]
     )
     return (
-        "\\paragraph{Source data.}\n"
+        "\\noindent\\textbf{Source data.}\\par\\smallskip\n"
         "{\\scriptsize\n\\begin{tabular}{@{}ll@{}}\n"
         + rows
         + "\n\\end{tabular}}"
     )
+
+
+def patch_bibtex_block(tex: str) -> str:
+    pattern = re.compile(
+        r"\\begin\{verbatim\}\n(@techreport\{Stambler_Naked_Von_Neumann_2026,.*?\n\})"
+        r"\n\\end\{verbatim\}",
+        re.DOTALL,
+    )
+    matches = pattern.findall(tex)
+    assert len(matches) == 1, f"expected one BibTeX block, found {len(matches)}"
+    bibtex = matches[0].replace("&#123;", "{").replace("&#125;", "}")
+    replacement = (
+        "\\begin{Verbatim}[breaklines=true,breakanywhere=true,"
+        "breaksymbolleft={},fontsize=\\footnotesize]\n"
+        + bibtex
+        + "\n\\end{Verbatim}"
+    )
+    tex = pattern.sub(lambda _: replacement, tex)
+    package = "\\usepackage{graphicx}\n"
+    assert tex.count(package) == 1, "unexpected LaTeX preamble"
+    return tex.replace(package, package + "\\usepackage{fvextra}\n")
 
 
 def build_fragments(captions: dict[str, str], data: dict) -> dict[str, str]:
@@ -124,7 +111,6 @@ def build_fragments(captions: dict[str, str], data: dict) -> dict[str, str]:
         + captions["backbone-map"]
         + "\\end{minipage}\n\\end{center}"
     )
-    fragments["table-1"] = modality_table(data, captions["table-1"])
     fragments["provenance"] = provenance_block(data)
     return fragments
 
@@ -151,6 +137,7 @@ def check_pdf(pdf_path: Path) -> int:
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     for phrase in ("Naked Von Neumann", "Lev Stambler", "2.15"):
         assert phrase in text, f"{pdf_path.name}: {phrase!r} not searchable"
+    assert "EDITOR NOTE" not in text, f"{pdf_path.name}: draft editor note remains"
     return len(reader.pages)
 
 
@@ -169,12 +156,13 @@ def main() -> None:
         ),
     )
     result = mdtex.convert(article, config)
-    (LATEX / "main.tex").write_text(result.tex)
+    tex = patch_bibtex_block(result.tex)
+    (LATEX / "main.tex").write_text(tex)
 
-    tex_footnotes = result.tex.count("\\footnote{")
-    tex_bibitems = result.tex.count("\\bibitem{ref")
-    assert tex_bibitems == 22, f"expected 22 bibitems, found {tex_bibitems}"
-    assert tex_footnotes == 6, f"expected 6 footnotes, found {tex_footnotes}"
+    tex_footnotes = tex.count("\\footnote{")
+    tex_bibitems = tex.count("\\bibitem{ref")
+    assert tex_bibitems == 18, f"expected 18 bibitems, found {tex_bibitems}"
+    assert tex_footnotes == 4, f"expected 4 footnotes, found {tex_footnotes}"
 
     latexmk(LATEX / "main.tex")
     check_log(LATEX / "main.log")

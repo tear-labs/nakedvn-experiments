@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 from functools import partial
+from urllib.parse import urlsplit
 
 from build_site import SITE, SRC, render_article
 
@@ -28,6 +29,9 @@ WATCHED_ASSETS = (
     ASSETS / "app.js",
     SITE / "data" / "results.json",
 )
+SERVE_ALIASES = {
+    "/naked-vn.pdf": SITE / "dist" / "naked-vn.pdf",
+}
 
 _version = 0
 _version_lock = threading.Lock()
@@ -59,6 +63,10 @@ RELOAD_SCRIPT = """<script>
 
 
 class DevHandler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path: str) -> str:
+        alias = SERVE_ALIASES.get(urlsplit(path).path)
+        return str(alias) if alias is not None else super().translate_path(path)
+
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
         super().end_headers()

@@ -577,29 +577,6 @@ function scaleChart(data) {
   drawScaleChart(svg, data.exp31);
 }
 
-/* ---- table 1: other domains ---- */
-function modalities(data) {
-  const body = document.querySelector("#modality-rows");
-  data.modalities.forEach((row) => {
-    const tr = document.createElement("tr");
-    const values = [
-      row.domain, row.readout,
-      row.main.VN, row.main.SIGReg,
-      row.knn.VN, row.knn.SIGReg,
-    ];
-    values.forEach((value, index) => {
-      const td = document.createElement("td");
-      td.textContent = index < 2 ? value : (Number(value) * 100).toFixed(1);
-      if (index === 2 && row.main.VN > row.main.SIGReg) td.className = "best";
-      if (index === 3 && row.main.SIGReg > row.main.VN) td.className = "best";
-      if (index === 4 && row.knn.VN > row.knn.SIGReg) td.className = "best";
-      if (index === 5 && row.knn.SIGReg > row.knn.VN) td.className = "best";
-      tr.append(td);
-    });
-    body.append(tr);
-  });
-}
-
 function provenance(data) {
   const target = document.querySelector("#provenance");
   data.provenance.forEach((source) => {
@@ -636,7 +613,6 @@ async function main() {
   spectraControls(data);
   nakedBars(data);
   scaleChart(data);
-  modalities(data);
   provenance(data);
 }
 

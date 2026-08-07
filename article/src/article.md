@@ -15,7 +15,7 @@ citation_author: Stambler, Lev
 citation_publication_date: 2026/07/27
 citation_pdf_url: https://research.tearlabs.ai/naked-vn/naked-vn.pdf
 citation_arxiv_id:
-abstract: Joint-embedding predictive architectures avoid representational collapse through a regularizer; LeJEPA's SIGReg pushes projected features toward an isotropic Gaussian. In a controlled objective swap that keeps the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, we replace SIGReg with a von Neumann entropy term over the normalized embeddings' Gram matrix plus pairwise view alignment. On CIFAR-10/ResNet-18 the VN objective reaches every shared frozen-accuracy threshold in 3–6× fewer epochs and 2.15–4.62× less GPU time, and finishes higher on all five frozen readouts. A three-seed ImageNet-100/ViT-S scale-up confirms the result: VN reaches the 14 jointly crossed thresholds in 1.87–3.82× less GPU time and finishes at 65.35% frozen ridge versus 51.51% for SIGReg. Cheap screens on tabular, audio, and video data show VN winning each main readout. A projector ablation shows the MLP projector remains important for transfer. The objective family is I-VNE+/VNE's; the contribution is the controlled head-to-head against SIGReg measured as time-to-quality.
+abstract: Joint-embedding predictive architectures avoid representational collapse through a regularizer; LeJEPA's SIGReg pushes projected features toward an isotropic Gaussian. In a controlled objective swap that keeps the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, we replace SIGReg with a von Neumann entropy term over the normalized embeddings' Gram matrix plus pairwise view alignment. On CIFAR-10/ResNet-18 the VN objective reaches every shared frozen-accuracy threshold in 3–6× fewer epochs and 2.15–4.62× less GPU time, and finishes higher on all five frozen readouts. A three-seed ImageNet-100/ViT-S scale-up confirms the result: VN reaches the 14 jointly crossed thresholds in 1.87–3.82× less GPU time and finishes at 65.35% frozen ridge versus 51.51% for SIGReg. A projector ablation shows the MLP projector remains important for transfer. The objective family is I-VNE+/VNE's; the contribution is the controlled head-to-head against SIGReg measured as time-to-quality.
 ---
 
 {{toc}}
@@ -29,9 +29,7 @@ Alignment alone is insufficient to learn a good representation. A model can chea
 To prevent this, LeJEPA[@1] and similar methods[@5][@6][@7] add SIGReg (or another regularizer), which pushes the projected features toward a chosen geometry. In SIGReg's case, that geometry is an isotropic Gaussian.
 
 In this note we focus on the regularizer, though we also explore other simplifications to the JEPA objective.
-We keep the same encoder, MLP projector, augmentations, optimizer, and evaluations, but swap the SIGReg auxiliary loss for a von Neumann (VN) entropy loss. This loss maximizes the spectral entropy of the normalized embeddings' Gram matrix:
-
-$$\underbrace{(1 - \lambda)\, \mathcal{L}_{\mathrm{inv}} + \lambda \, T_{\mathrm{EP}}}_{\text{SIGReg (LeJEPA)}} \quad\longrightarrow\quad \underbrace{\mathbb{E}_{i<j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}}_{\text{VN (this note)}}$$
+We keep the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, and change the loss applied to the projector outputs. The VN arm spreads the embeddings' spectral energy while aligning views; the SIGReg arm aligns views while pushing the raw embeddings toward an isotropic Gaussian.
 
 The objective itself is not new. I-VNE+ (2022)[@2] and VNE (CVPR 2023)[@3] introduced the same family of losses, and I-VNE+ already trained it non-contrastively, using positive pairs without negatives. What we could not find was a direct comparison against SIGReg in a modern JEPA setup. That is the experiment we run here: matched protocols, separate tuning for each method, and a comparison based on time-to-quality. Concurrent JEPA work changes the target distribution[@14] rather than replacing it with a spectral objective.
 
@@ -40,7 +38,6 @@ Findings:
 - CIFAR-10 / ResNet-18<sup class="fn"><a href="#fn-3">§</a></sup>: VN hits every shared frozen-accuracy threshold in 3–6× fewer epochs, 2.15–4.62× less GPU time.
 - Final frozen readouts: VN higher on all five CIFAR readouts and all three Imagenette / ViT-S readouts (+13.1 ridge points there). 8/8 overall.
 - ImageNet-100 / ViT-S, three seeds: VN reaches the 14 jointly crossed frozen thresholds in 1.87–3.82× less GPU time and finishes at 65.35% ridge / 65.72% kNN, versus 51.51% / 53.33% for SIGReg. Uncrossed cells remain censored.
-- Outside images (tabular, audio, video): VN wins each main readout, but SIGReg wins kNN on tabular and audio. These are deliberately cheap screens, with only one seed for tabular, so we would not put much weight on them yet.
 - The MLP projector is not required to prevent collapse: we can apply VN regularization directly to the backbone and the model still trains. Removing it does cost ~4 points on CIFAR-10 and 12.5–15.6 points on CIFAR-100 transfer, so we keep the projector in the main recipe (Figure 9, appendix).
 
 <p class="footnote" id="fn-1">† One can argue the augmentation function is still a supervised signal: it is chosen conditional on the data, encoding what should not matter about each input.</p>
@@ -53,48 +50,23 @@ Both arms share the pipeline in Figure 1. The only difference is the loss applie
 
 {{fig-1}}
 
-For VN, we stack the ℓ2-normalized projector outputs as rows of $U$ and form the trace-normalized Gram matrix. We then maximize its entropy alongside view alignment<sup class="fn"><a href="#fn-2">‡</a></sup>:
+For VN, we stack the ℓ2-normalized projector outputs as rows of $U$ and form the trace-normalized Gram matrix. We then maximize its entropy while still aligning matched views:
 
 $$\rho = \frac{UU^{\top}}{\operatorname{Tr}(UU^{\top})}, \qquad S(\rho) = -\operatorname{Tr}(\rho \log \rho) = -\sum_k \lambda_k \log \lambda_k$$
-
-$$\mathcal{L}_{\mathrm{VN}} = \mathbb{E}_{i<j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}$$
 
 - Maximizing $S(\rho)$ pushes the nonzero eigenvalues toward a uniform distribution.
 - Collapse puts all spectral mass in one eigenvalue, so the entropy gradient opposes it directly.
 - $\exp S(\rho)$ is the effective rank[@4]: how many dimensions the representation uses. It is the main diagnostic in the geometry section.
 
-SIGReg[@1] instead matches the raw embedding distribution to an isotropic Gaussian, testing random 1-D projections through characteristic functions:
+SIGReg[@1] prevents collapse differently. It takes random 1-D projections of the raw projector outputs and pushes each projected distribution toward a standard Gaussian. The lower card of Figure 1 shows the picture.
 
-$$\mathcal{L}_{\mathrm{SIGReg}} = (1 - \lambda)\, \mathcal{L}_{\mathrm{inv}} + \lambda \, T_{\mathrm{EP}}$$
-
-$T_{\mathrm{EP}}$ is a sliced normality test (Epps–Pulley): draw random unit directions $a$, project the embeddings $z_j$ onto each, and compare the projection's empirical characteristic function against the standard normal's:
-
-$$T_{\mathrm{EP}} = \mathbb{E}_{a}\!\left[ \int \big|\, \hat{\varphi}_{a}(t) - e^{-t^{2}/2} \big|^{2}\, w(t)\, dt \right], \qquad \hat{\varphi}_{a}(t) = \tfrac{1}{n} \textstyle\sum_{j} e^{\, i t\, a^{\top} z_{j}}$$
-
-The lower card of Figure 1 shows the picture: each direction gives a 1-D histogram of projections, and SIGReg penalizes its distance from $N(0, 1)$.
-
-The VN constraint is, in some sense, weaker. SIGReg specifies a target distribution, while VN only asks that the spectral energy of the Gram matrix be spread out. If VN wins, it means that the stronger target is not needed in these settings, not that SIGReg's theory is wrong.
-
-<div class="compare-wrap">
-  <table class="compare">
-    <thead><tr><th></th><th class="vn-head">VN entropy</th><th class="sig-head">SIGReg</th></tr></thead>
-    <tbody>
-      <tr><th>What is shaped</th><td>Eigenvalues of the trace-normalized Gram matrix</td><td>Distributions of random 1-D projections</td></tr>
-      <tr><th>Desired state</th><td>Flat nonzero spectrum: second-order isotropy</td><td>Isotropic Gaussian, beyond covariance</td></tr>
-      <tr><th>Information used</th><td>Second-order spectrum</td><td>Characteristic-function discrepancies</td></tr>
-      <tr><th>Implementation cost</th><td>Eigendecomposition per batch</td><td>Number and quality of random slices</td></tr>
-    </tbody>
-  </table>
-</div>
+VN asks for less. SIGReg specifies a target distribution, while VN only asks that the spectral energy of the Gram matrix be spread out. A VN win shows that the stronger target is not needed in these settings; it does not show that SIGReg's theory is wrong.
 
 Figure 2 shows the mechanism: spread the vectors and the spectrum flattens, raising effective rank.
 
 {{fig-2}}
 
-### Prior work
-This objective belongs to the I-VNE+[@2] / VNE[@3] family: $UU^{\top}$ and the feature covariance share the same nonzero eigenvalues. Other second-order approaches to collapse include whitening[@5], Barlow Twins[@6], VICReg[@7], dimensional-collapse analysis[@8], maximum entropy coding[@9], the Vendi score[@10], and matrix information theory[@11]. With VN, we train directly on the rank diagnostic itself.
-
-<p class="footnote" id="fn-2">‡ Backprop through <code>torch.linalg.eigvalsh</code> uses a closed-form backward, not the solver: Hellmann–Feynman gives $\partial \lambda_i / \partial A = q_i q_i^{\top}$, hence $\partial L / \partial A = Q\, \mathrm{diag}(\partial L / \partial \lambda)\, Q^{\top}$. Eigengap factors $1/(\lambda_i - \lambda_j)$ only enter eigen<em>vector</em> derivatives, so a spectral function like $S(\rho)$ stays differentiable at crossings; near-zero eigenvalues are clamped before the $\log$.</p>
+**Prior work.** This objective belongs to the I-VNE+[@2] / VNE[@3] family: $UU^{\top}$ and the feature covariance share the same nonzero eigenvalues. Other second-order approaches to collapse include whitening[@5], Barlow Twins[@6], VICReg[@7], dimensional-collapse analysis[@8], maximum entropy coding[@9], the Vendi score[@10], and matrix information theory[@11]. With VN, we train directly on the rank diagnostic itself.
 
 ## Faster {#faster}
 
@@ -125,31 +97,25 @@ Final frozen readouts (Figure 6):
 
 {{fig-6}}
 
-Non-image screens (Table 1)<sup class="fn"><a href="#fn-6">††</a></sup>: VN wins the main readout in all three domains; SIGReg wins kNN on CoverType and Speech Commands. Minimal tuning, one seed for CoverType.
-
-{{table-1}}
-
 <p class="footnote" id="fn-5">¶ Imagenette[@17]: a 10-class subset of ImageNet (~13k higher-resolution photos of easily distinguished classes) curated by fast.ai. ViT-S[@18] is a small Vision Transformer (~22M parameters) — a second encoder family, checking the result is not ResNet-specific.</p>
-
-<p class="footnote" id="fn-6">†† CoverType[@19]: predict a forest's cover type (7 classes) from 54 cartographic features — a standard tabular benchmark, trained SCARF-style[@20] with random feature corruption as the augmentation. Speech Commands[@21]: one-second audio clips of 35 spoken keywords. UCF101[@22]: ~13k short video clips spanning 101 human actions.</p>
 
 ## Geometry {#geometry}
 
-Three measurements do the work in this section. All of them run on frozen features, and none of them train anything.
+We use three measurements of the frozen feature geometry.
 
 {{backbone-map}}
 
-**Explained variance.** Fit PCA on the backbone features of held-out images and ask what share of the total variance the first two components hold: $\sum_{k \le 2} \lambda_k / \sum_k \lambda_k$ over the covariance eigenvalues. A high share means two directions describe most of the cloud. That makes a tidy scatter plot, but it also means the remaining dimensions are carrying little.
+**Explained variance** is the fraction of the covariance spectrum captured by the first two PCA axes, $\sum_{k \le 2} \lambda_k / \sum_k \lambda_k$. We include it because Figure 7 shows only those two axes: the number says how much of the full representation that picture contains.
 
-**1-NN.** Give each held-out image the label of its single nearest neighbour in the full feature space. There is nothing to fit, so it reads the geometry directly: it scores well only if same-class images actually sit near each other, and no choice of probe or regularization can flatter it.
+**1-NN** labels each held-out image from its nearest training example in the full feature space. It has no fitted classifier, so the result reflects whether same-class examples are actually neighbours.
 
-**Effective rank.** Take the eigenvalues of the feature covariance (or of the Gram matrix, on the projector side), normalize them to sum to one, $p_k = \lambda_k / \sum_j \lambda_j$, and exponentiate their entropy:
+**Effective rank** summarizes how broadly variance is spread across dimensions. For normalized covariance or Gram eigenvalues $p_k = \lambda_k / \sum_j \lambda_j$,
 
 $$\mathrm{erank} = \exp\!\left(-\sum_k p_k \log p_k\right)$$
 
-If a single direction holds all the variance, this is 1. If $d$ directions hold it equally, it is exactly $d$. So it answers "how many dimensions is this representation really using", as a smooth number rather than a hard count[@4]. It is the same quantity as $\exp S(\rho)$ from the objective section.
+The value is 1 when all variance lies on one axis and $d$ when it is shared equally across $d$ axes[@4]. This is the same quantity as $\exp S(\rho)$ in the objective section.
 
-Two cautions when reading the numbers below. On the projector (Figure 8a), VN's effective rank is high partly by construction — that is the quantity its loss maximizes, so a high value confirms the objective is doing its job, not that the features are good. The backbone (Figure 8b) is the interesting case, because nothing optimizes its spectrum directly. And effective rank depends on whether you ℓ2-normalize the features first, which is why panel b reports both; the two definitions disagree about SIGReg.
+The projector and backbone ranks have different meanings. VN directly raises projector rank, so Figure 8a mainly checks that the loss behaves as intended. The backbone spectrum in Figure 8b is not optimized directly and is closer to the representation used downstream. Panel b gives both raw and ℓ2-normalized values because that choice materially changes SIGReg's rank.
 
 {{fig-7}}
 
@@ -174,11 +140,27 @@ We did not find a paper that directly compares SIGReg with VN in a LeJEPA-style 
 
 Both arms use the same encoder, MLP projector, augmentations, optimizer family, and frozen evaluations, and we tune each one separately. In all three image settings, VN reaches the same frozen accuracy in less GPU time and finishes higher.
 
-The largest run here is ViT-S on ImageNet-100. We reused its learning rates from Imagenette instead of retuning them, and we did not test distributed training. The result is clear in the harnesses we ran, but we do not yet know whether it holds at LeJEPA's largest scales.
+The largest run here is ViT-S on ImageNet-100. We reused its learning rates from Imagenette instead of retuning them, and we did not test distributed training. We have not tested whether the result holds at LeJEPA's largest scales.
 
 ## Appendix {#appendix}
 
 **Protocol.** CIFAR-10 / ResNet-18: 120 epochs, batch 512, three seeds per arm, two global and six local crops, frozen evaluation at 11 checkpoints (ridge, full linear probe, cosine kNN-20, CIFAR-100 transfer probes at selected checkpoints). Imagenette / ViT-S: same conventions, three seeds. Tuned settings: SIGReg lr 0.001, λ 0.02; VN lr 0.01. GPU seconds measured per epoch on the training device.
+
+**Objective details.**
+
+The VN arm combines pairwise view alignment with normalized spectral entropy:
+
+$$\mathcal{L}_{\mathrm{VN}} = \mathbb{E}_{i<j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}$$
+
+SIGReg combines its invariance term with the Epps–Pulley sliced normality statistic:
+
+$$\mathcal{L}_{\mathrm{SIGReg}} = (1 - \lambda)\, \mathcal{L}_{\mathrm{inv}} + \lambda \, T_{\mathrm{EP}}$$
+
+For random unit directions $a$, $T_{\mathrm{EP}}$ compares the projected embeddings' empirical characteristic function with that of a standard Gaussian:
+
+$$T_{\mathrm{EP}} = \mathbb{E}_{a}\!\left[ \int \big|\, \hat{\varphi}_{a}(t) - e^{-t^{2}/2} \big|^{2}\, w(t)\, dt \right], \qquad \hat{\varphi}_{a}(t) = \tfrac{1}{n} \textstyle\sum_{j} e^{\, i t\, a^{\top} z_{j}}$$
+
+Backpropagation through `torch.linalg.eigvalsh` uses a closed-form backward, not differentiation through the solver. Hellmann–Feynman gives $\partial \lambda_i / \partial A = q_i q_i^{\top}$, hence $\partial L / \partial A = Q\, \mathrm{diag}(\partial L / \partial \lambda)\, Q^{\top}$. Eigengap factors $1/(\lambda_i - \lambda_j)$ only enter eigenvector derivatives, so a spectral function such as $S(\rho)$ remains differentiable at crossings; near-zero eigenvalues are clamped before the $\log$.
 
 **Projector ablation (the "naked" in the title).** VN keeps training when we remove the MLP projector and apply the loss directly to the backbone features. Quality drops, though (Figure 9): ~4 points in-domain (p100 85.9 vs 90.2, kNN 83.1 vs 87.1) and far more on transfer (CIFAR-100 kNN 36.3 vs 48.8, probe 42.6 vs 58.2). The projector seems to be part of what makes the features transfer, so it stays in the recipe for both arms.
 
@@ -190,18 +172,20 @@ The largest run here is ViT-S on ImageNet-100. We reused its learning rates from
 
 **Data.** Every number and figure on this page is read from `data/results.json`, generated from the committed per-run CSVs. The build fails if headline claims drift from the raw data.
 
+Experiment folders: [CIFAR-10 objective swap](https://github.com/tear-labs/nakedvn-experiments/tree/main/experiments/Exp1--cifar-vn-objective-swap), [Imagenette / ViT-S](https://github.com/tear-labs/nakedvn-experiments/tree/main/experiments/Exp19--imagenette-vit-gpu-pipeline), [projector-spectrum audit](https://github.com/tear-labs/nakedvn-experiments/tree/main/experiments/Exp29--sigreg-distribution-audit), [measured 2-D geometry](https://github.com/tear-labs/nakedvn-experiments/tree/main/experiments/Exp30--measured-2d-geometry), [projector ablation](https://github.com/tear-labs/nakedvn-experiments/tree/main/experiments/Exp3--projector-removal-ablation), and [ImageNet-100 / ViT-S](https://github.com/tear-labs/nakedvn-experiments/tree/main/experiments/Exp31--imagenet100-vit-time-to-quality). Each folder contains the protocol, code, collected runs, and `RESULTS.md`.
+
 {{provenance}}
 
-**Citing this note.** Code and data: [github.com/tear-labs/nakedvn-experiments](https://github.com/tear-labs/nakedvn-experiments). A PDF snapshot is on arXiv; this page is the primary version.
+**Citing this note.** Code and data: [github.com/tear-labs/nakedvn-experiments](https://github.com/tear-labs/nakedvn-experiments). A [PDF snapshot](naked-vn.pdf) is also available; this page is the primary version.
 
-<pre class="bibtex"><code>@misc{stambler2026nakedvn,
-  title         = {Naked Von Neumann: VN Entropy is Better and Faster for JEPA},
-  author        = {Stambler, Lev},
-  year          = {2026},
-  month         = {July},
-  institution   = {Tear Labs},
-  url           = {https://research.tearlabs.ai/naked-vn/},
-  note          = {arXiv ID pending}
+<pre class="bibtex"><code>@techreport{Stambler_Naked_Von_Neumann_2026,
+  author = {Stambler, Lev},
+  institution = {Tear Labs},
+  month = jul,
+  note = {arXiv ID pending; add an identifiers entry (type: other, value: arXiv:NNNN.NNNNN) once announced.},
+  title = {&#123;Naked Von Neumann: VN Entropy is Better and Faster for JEPA&#125;},
+  url = {https://research.tearlabs.ai/naked-vn/},
+  year = {2026}
 }</code></pre>
 
 ## References {#references}
@@ -224,7 +208,3 @@ The largest run here is ViT-S on ImageNet-100. We reused its learning rates from
 16. He, K., Zhang, X., Ren, S., and Sun, J. [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385). CVPR 2016.
 17. Howard, J. [Imagenette](https://github.com/fastai/imagenette). fast.ai dataset release, 2019.
 18. Dosovitskiy, A., et&nbsp;al. [An Image is Worth 16×16 Words: Transformers for Image Recognition at Scale](https://arxiv.org/abs/2010.11929). ICLR 2021.
-19. Blackard, J.&nbsp;A. and Dean, D.&nbsp;J. [Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables](https://archive.ics.uci.edu/dataset/31/covertype). Computers and Electronics in Agriculture, 1999.
-20. Bahri, D., Jiang, H., Tay, Y., and Metzler, D. [SCARF: Self-Supervised Contrastive Learning using Random Feature Corruption](https://arxiv.org/abs/2106.15147). ICLR 2022.
-21. Warden, P. [Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition](https://arxiv.org/abs/1804.03209). arXiv:1804.03209, 2018.
-22. Soomro, K., Zamir, A.&nbsp;R., and Shah, M. [UCF101: A Dataset of 101 Human Actions Classes From Videos in The Wild](https://arxiv.org/abs/1212.0402). arXiv:1212.0402, 2012.

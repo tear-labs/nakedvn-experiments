@@ -45,7 +45,7 @@ convenient).
 ## After the arXiv ID is announced (e.g. 2608.NNNNN)
 
 1. `article/src/article.md`: set `citation_arxiv_id: 2608.NNNNN` in the front
-   matter, and replace the BibTeX `note = {arXiv ID pending}` line in the
+   matter, and replace the BibTeX `note = {arXiv ID pending; ...}` line in the
    appendix with `eprint = {2608.NNNNN}, archivePrefix = {arXiv},
    primaryClass = {cs.LG}`.
 2. `CITATION.cff`: add the identifier (see the note inside the file).
