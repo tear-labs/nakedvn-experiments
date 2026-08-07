@@ -21,7 +21,7 @@ import build_single
 
 SITE = Path(__file__).resolve().parents[1]
 OUT_DIR = SITE / "latex" / "figures"
-FIGURES = [f"fig-{index}" for index in range(1, 11)]
+FIGURES = [f"fig-{index}" for index in range(1, 11)] + ["backbone-map"]
 
 EXTRA_CSS = """
 body { margin: 0; background: #fff; width: 760px; }

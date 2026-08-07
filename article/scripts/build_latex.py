@@ -8,9 +8,8 @@ compiled PDF becomes dist/naked-vn.pdf — the canonical PDF for both arXiv and
 the deployed `citation_pdf_url`.
 
 Run:
-    uv run --with playwright --with pypdf \
-      --with "mdtex @ git+https://github.com/tear-labs/mdtex" \
-      --extra story python scripts/build_latex.py
+    uv run --with playwright --with pypdf --extra story \
+      python article/scripts/build_latex.py
 (from a checkout, substitute `--with /path/to/mdtex`)
 """
 from __future__ import annotations
@@ -118,6 +117,13 @@ def build_fragments(captions: dict[str, str], data: dict) -> dict[str, str]:
         fragments[name] = mdtex.figure(
             f"figures/{name}.pdf", captions[name], f"fig:{index}"
         )
+    fragments["backbone-map"] = (
+        "\\begin{center}\n"
+        "\\includegraphics[width=0.86\\linewidth]{figures/backbone-map.pdf}\\\\[5pt]\n"
+        "\\begin{minipage}{0.86\\linewidth}\\small "
+        + captions["backbone-map"]
+        + "\\end{minipage}\n\\end{center}"
+    )
     fragments["table-1"] = modality_table(data, captions["table-1"])
     fragments["provenance"] = provenance_block(data)
     return fragments
@@ -158,7 +164,7 @@ def main() -> None:
         fragments=build_fragments(captions, data),
         thanks_tex=(
             "The primary, interactive version of this note lives at "
-            "\\url{https://research.tearlabs.ai/__naked-vn/}. "
+            "\\url{https://research.tearlabs.ai/naked-vn/}. "
             "Code and data: \\url{" + REPO_URL + "}."
         ),
     )
@@ -167,7 +173,7 @@ def main() -> None:
 
     tex_footnotes = result.tex.count("\\footnote{")
     tex_bibitems = result.tex.count("\\bibitem{ref")
-    assert tex_bibitems == 24, f"expected 24 bibitems, found {tex_bibitems}"
+    assert tex_bibitems == 22, f"expected 22 bibitems, found {tex_bibitems}"
     assert tex_footnotes == 6, f"expected 6 footnotes, found {tex_footnotes}"
 
     latexmk(LATEX / "main.tex")
@@ -179,7 +185,7 @@ def main() -> None:
     tarball = DIST / "arxiv-src.tar.gz"
     with tarfile.open(tarball, "w:gz") as archive:
         archive.add(LATEX / "main.tex", arcname="main.tex")
-        for figure_pdf in sorted((LATEX / "figures").glob("fig-*.pdf")):
+        for figure_pdf in sorted((LATEX / "figures").glob("*.pdf")):
             archive.add(figure_pdf, arcname=f"figures/{figure_pdf.name}")
 
     # Clean-room compile of exactly what arXiv will receive.

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Naked Von Neumann: VN Entropy is Better and Faster for JEPA | Tear Labs</title>
   <meta name="description" content="A controlled objective swap: replacing SIGReg with von Neumann entropy trains 3–6× faster and yields stronger frozen image representations.">
-  <link rel="canonical" href="https://research.tearlabs.ai/__naked-vn/">
+  <link rel="canonical" href="https://research.tearlabs.ai/naked-vn/">
   <meta name="citation_title" content="Naked Von Neumann: VN Entropy is Better and Faster for JEPA">
   <meta name="citation_author" content="Stambler, Lev">
   <meta name="citation_publication_date" content="2026/07/27">
-  <meta name="citation_pdf_url" content="https://research.tearlabs.ai/__naked-vn/naked-vn.pdf">
+  <meta name="citation_pdf_url" content="https://research.tearlabs.ai/naked-vn/naked-vn.pdf">
   <meta name="citation_technical_report_institution" content="Tear Labs">
   <meta property="og:title" content="Naked Von Neumann: VN Entropy is Better and Faster for JEPA">
   <meta property="og:description" content="3–6× fewer epochs, 2.15–4.62× less GPU time, higher on all eight frozen image readouts.">
@@ -107,7 +107,7 @@
 </div>
 <div class="print-only">
   <p class="snapshot-note">This PDF is a snapshot — the primary, interactive version of this
-  article lives at <a href="https://research.tearlabs.ai/__naked-vn/">https://research.tearlabs.ai/__naked-vn/</a>.</p>
+  article lives at <a href="https://research.tearlabs.ai/naked-vn/">https://research.tearlabs.ai/naked-vn/</a>.</p>
   <h3>Abstract</h3>
   <p class="abstract">Joint-embedding predictive architectures avoid representational collapse through a regularizer; LeJEPA's SIGReg pushes projected features toward an isotropic Gaussian. In a controlled objective swap that keeps the encoder, MLP projector, augmentations, optimizer, and evaluations fixed, we replace SIGReg with a von Neumann entropy term over the normalized embeddings' Gram matrix plus pairwise view alignment. On CIFAR-10/ResNet-18 the VN objective reaches every shared frozen-accuracy threshold in 3–6× fewer epochs and 2.15–4.62× less GPU time, and finishes higher on all five frozen readouts. A three-seed ImageNet-100/ViT-S scale-up confirms the result: VN reaches the 14 jointly crossed thresholds in 1.87–3.82× less GPU time and finishes at 65.35% frozen ridge versus 51.51% for SIGReg. Cheap screens on tabular, audio, and video data show VN winning each main readout. A projector ablation shows the MLP projector remains important for transfer. The objective family is I-VNE+/VNE's; the contribution is the controlled head-to-head against SIGReg measured as time-to-quality.</p>
 </div>
@@ -186,30 +186,30 @@
 
 <section id="introduction">
 <h2>Introduction</h2>
-<p>Joint-embedding predictive architectures (JEPA)<a class="cite" href="#ref-14" title="LeCun, Y. A Path Towards Autonomous Machine Intelligence. OpenReview, 2022.">[14]</a><a class="cite" href="#ref-15" title="Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., Le…">[15]</a> are a form of self-supervised learning (SSL) which aim to learn a representation of its inputs without <strong>any</strong> labeling. Rather than labels, JEPA simply requires multiple augmented views of each piece of data in the dataset.<sup class="fn"><a href="#fn-1">†</a></sup>
+<p>A joint-embedding predictive architecture (JEPA)<a class="cite" href="#ref-12" title="LeCun, Y. A Path Towards Autonomous Machine Intelligence. OpenReview, 2022.">[12]</a><a class="cite" href="#ref-13" title="Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., Le…">[13]</a> is a form of self-supervised learning (SSL) which aims to learn a representation of its inputs without <strong>any</strong> labeling. Rather than labels, JEPA simply requires multiple augmented views of each piece of data in the dataset.<sup class="fn"><a href="#fn-1">†</a></sup>
 The goal is to learn a useful (and implicit) representation of the data.</p>
-<p>Alignment alone is insufficient to learn a good representation. A model can cheat by mapping every input to one point: thus all augmented points share the same representation.
-Thus, in LeJEPA<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a> and similar works<a class="cite" href="#ref-5" title="Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. Whitening for Self-Sup…">[5]</a><a class="cite" href="#ref-6" title="Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. Barlow Twins: Self-…">[6]</a><a class="cite" href="#ref-7" title="Bardes, A., Ponce, J., and LeCun, Y. VICReg: Variance-Invariance-Covariance R…">[7]</a> SIGReg (or some other regularizer) is added which pushes the projected features towards an isotropic Gaussian (or some other geometry).</p>
-<p>We focus in on the regularizer in this note though we also explore other simplifications to the JEPA objective.
-Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluations, we swap out the SIGReg auxiliary loss term for a von Neumann (VN) entropy loss which maximizes the spectral entropy of the normalized embeddings' Gram matrix:</p>
+<p>Alignment alone is insufficient to learn a good representation. A model can cheat by mapping every input to one point, so all augmented views share the same representation.
+To prevent this, LeJEPA<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a> and similar methods<a class="cite" href="#ref-5" title="Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. Whitening for Self-Sup…">[5]</a><a class="cite" href="#ref-6" title="Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. Barlow Twins: Self-…">[6]</a><a class="cite" href="#ref-7" title="Bardes, A., Ponce, J., and LeCun, Y. VICReg: Variance-Invariance-Covariance R…">[7]</a> add SIGReg (or another regularizer), which pushes the projected features toward a chosen geometry. In SIGReg's case, that geometry is an isotropic Gaussian.</p>
+<p>In this note we focus on the regularizer, though we also explore other simplifications to the JEPA objective.
+We keep the same encoder, MLP projector, augmentations, optimizer, and evaluations, but swap the SIGReg auxiliary loss for a von Neumann (VN) entropy loss. This loss maximizes the spectral entropy of the normalized embeddings' Gram matrix:</p>
 <p class="equation" data-tex="\underbrace{(1 - \lambda)\, \mathcal{L}_{\mathrm{inv}} + \lambda \, T_{\mathrm{EP}}}_{\text{SIGReg (LeJEPA)}} \quad\longrightarrow\quad \underbrace{\mathbb{E}_{i&lt;j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}}_{\text{VN (this note)}}"></p>
-<p>The objective is not new (I-VNE+ 2022<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a>, VNE CVPR 2023<a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a>), and I-VNE+ already trained it non-contrastively — positive pairs only, no negatives. What is new, as far as the author is aware, is the head-to-head against SIGReg on a modern JEPA substrate: matched protocols, separately tuned, measured as time-to-quality. Concurrent JEPA work varies the target distribution<a class="cite" href="#ref-16" title="Kuang, Y., Dagade, Y., Rudner, T. G. J., Balestriero, R., and LeCun, Y. Recti…">[16]</a> rather than swapping in a spectral objective, and no VN-versus-SIGReg comparison appears in the literature to date.</p>
+<p>The objective itself is not new. I-VNE+ (2022)<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a> and VNE (CVPR 2023)<a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> introduced the same family of losses, and I-VNE+ already trained it non-contrastively, using positive pairs without negatives. What we could not find was a direct comparison against SIGReg in a modern JEPA setup. That is the experiment we run here: matched protocols, separate tuning for each method, and a comparison based on time-to-quality. Concurrent JEPA work changes the target distribution<a class="cite" href="#ref-14" title="Kuang, Y., Dagade, Y., Rudner, T. G. J., Balestriero, R., and LeCun, Y. Recti…">[14]</a> rather than replacing it with a spectral objective.</p>
 <p>Findings:</p>
 <ul>
 <li>CIFAR-10 / ResNet-18<sup class="fn"><a href="#fn-3">§</a></sup>: VN hits every shared frozen-accuracy threshold in 3–6× fewer epochs, 2.15–4.62× less GPU time.</li>
 <li>Final frozen readouts: VN higher on all five CIFAR readouts and all three Imagenette / ViT-S readouts (+13.1 ridge points there). 8/8 overall.</li>
 <li>ImageNet-100 / ViT-S, three seeds: VN reaches the 14 jointly crossed frozen thresholds in 1.87–3.82× less GPU time and finishes at 65.35% ridge / 65.72% kNN, versus 51.51% / 53.33% for SIGReg. Uncrossed cells remain censored.</li>
-<li>Outside images (tabular, audio, video): VN wins each main readout, but SIGReg wins kNN on tabular and audio. Cheap screens, one seed for tabular — boundary evidence only.</li>
-<li>The "naked" variant drops the MLP projector entirely. VN still trains, but loses ~4 points on CIFAR-10 and 12.5–15.6 points on CIFAR-100 transfer, so the projector stays in the main recipe (Figure 9, appendix).</li>
+<li>Outside images (tabular, audio, video): VN wins each main readout, but SIGReg wins kNN on tabular and audio. These are deliberately cheap screens, with only one seed for tabular, so we would not put much weight on them yet.</li>
+<li>The MLP projector is not required to prevent collapse: we can apply VN regularization directly to the backbone and the model still trains. Removing it does cost ~4 points on CIFAR-10 and 12.5–15.6 points on CIFAR-100 transfer, so we keep the projector in the main recipe (Figure 9, appendix).</li>
 </ul>
 <p class="footnote" id="fn-1">† One can argue the augmentation function is still a supervised signal: it is chosen conditional on the data, encoding what should not matter about each input.</p>
 
-<p class="footnote" id="fn-3">§ CIFAR-10<a class="cite" href="#ref-17" title="Krizhevsky, A. Learning Multiple Layers of Features from Tiny Images. Technic…">[17]</a> is the standard small-image benchmark: 60,000 32×32 color photos in 10 classes (airplane, car, bird, …), 50k train / 10k test. CIFAR-100 is its companion set with 100 finer-grained classes; "CIFAR-100 transfer" trains readouts on CIFAR-100 labels over features that were learned on CIFAR-10 — a test of whether the features generalize beyond their pretraining distribution. ResNet-18<a class="cite" href="#ref-18" title="He, K., Zhang, X., Ren, S., and Sun, J. Deep Residual Learning for Image Reco…">[18]</a> is a standard small convolutional encoder (~11M parameters).</p>
+<p class="footnote" id="fn-3">§ CIFAR-10<a class="cite" href="#ref-15" title="Krizhevsky, A. Learning Multiple Layers of Features from Tiny Images. Technic…">[15]</a> is the standard small-image benchmark: 60,000 32×32 color photos in 10 classes (airplane, car, bird, …), 50k train / 10k test. CIFAR-100 is its companion set with 100 finer-grained classes; "CIFAR-100 transfer" trains readouts on CIFAR-100 labels over features that were learned on CIFAR-10 — a test of whether the features generalize beyond their pretraining distribution. ResNet-18<a class="cite" href="#ref-16" title="He, K., Zhang, X., Ren, S., and Sun, J. Deep Residual Learning for Image Reco…">[16]</a> is a standard small convolutional encoder (~11M parameters).</p>
 </section>
 
 <section id="objective">
 <h2>VN Entropy Objective</h2>
-<p>Both arms share the pipeline in Figure 1. Only the loss on the projector outputs differs.</p>
+<p>Both arms share the pipeline in Figure 1. The only difference is the loss applied to the projector outputs.</p>
 <figure class="fig fig-wide" id="fig-1">
   <svg viewBox="0 0 900 440" role="img" aria-label="Pipeline diagram: two augmented views pass through a shared encoder and MLP projector, then either the VN objective (normalize, align views, maximize spectral entropy) or SIGReg (align raw views, match random one-dimensional slices to a Gaussian)" width="900" height="440">
     <defs>
@@ -266,11 +266,11 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
   </svg>
   <figcaption><span class="fig-num">Figure 1.</span> The controlled swap. Everything left of the branch is identical between arms; each arm is tuned separately. VN flattens the eigenvalue spectrum of the normalized embeddings; SIGReg matches random 1-D projections of the raw embeddings to a Gaussian.</figcaption>
 </figure>
-<p>VN: stack the ℓ2-normalized projector outputs as rows of <span class="imath" data-tex="U"></span>, form the trace-normalized Gram matrix, maximize its entropy alongside view alignment<sup class="fn"><a href="#fn-2">‡</a></sup>:</p>
+<p>For VN, we stack the ℓ2-normalized projector outputs as rows of <span class="imath" data-tex="U"></span> and form the trace-normalized Gram matrix. We then maximize its entropy alongside view alignment<sup class="fn"><a href="#fn-2">‡</a></sup>:</p>
 <p class="equation" data-tex="\rho = \frac{UU^{\top}}{\operatorname{Tr}(UU^{\top})}, \qquad S(\rho) = -\operatorname{Tr}(\rho \log \rho) = -\sum_k \lambda_k \log \lambda_k"></p>
 <p class="equation" data-tex="\mathcal{L}_{\mathrm{VN}} = \mathbb{E}_{i&lt;j}\!\left[\, 1 - \cos(u_i, u_j) \,\right] - \beta \, \frac{S(\rho)}{\log r}"></p>
 <ul>
-<li>Maximizing <span class="imath" data-tex="S(\rho)"></span> pushes the nonzero eigenvalues toward uniform.</li>
+<li>Maximizing <span class="imath" data-tex="S(\rho)"></span> pushes the nonzero eigenvalues toward a uniform distribution.</li>
 <li>Collapse puts all spectral mass in one eigenvalue, so the entropy gradient opposes it directly.</li>
 <li><span class="imath" data-tex="\exp S(\rho)"></span> is the effective rank<a class="cite" href="#ref-4" title="Garrido, Q., Balestriero, R., Najman, L., and LeCun, Y. RankMe: Assessing the…">[4]</a>: how many dimensions the representation uses. It is the main diagnostic in the geometry section.</li>
 </ul>
@@ -279,7 +279,7 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
 <p><span class="imath" data-tex="T_{\mathrm{EP}}"></span> is a sliced normality test (Epps–Pulley): draw random unit directions <span class="imath" data-tex="a"></span>, project the embeddings <span class="imath" data-tex="z_j"></span> onto each, and compare the projection's empirical characteristic function against the standard normal's:</p>
 <p class="equation" data-tex="T_{\mathrm{EP}} = \mathbb{E}_{a}\!\left[ \int \big|\, \hat{\varphi}_{a}(t) - e^{-t^{2}/2} \big|^{2}\, w(t)\, dt \right], \qquad \hat{\varphi}_{a}(t) = \tfrac{1}{n} \textstyle\sum_{j} e^{\, i t\, a^{\top} z_{j}}"></p>
 <p>The lower card of Figure 1 shows the picture: each direction gives a 1-D histogram of projections, and SIGReg penalizes its distance from <span class="imath" data-tex="N(0, 1)"></span>.</p>
-<p>Note that the VN constraint is in some sense "weaker." SIGReg specifies a target set of distributions while VN simply says that the spectral energy of the Gram matrix must be spread out. A VN win means the stronger target isn't needed in these settings, not that SIGReg's theory is wrong.</p>
+<p>The VN constraint is, in some sense, weaker. SIGReg specifies a target distribution, while VN only asks that the spectral energy of the Gram matrix be spread out. If VN wins, it means that the stronger target is not needed in these settings, not that SIGReg's theory is wrong.</p>
 <div class="compare-wrap">
   <table class="compare">
     <thead><tr><th></th><th class="vn-head">VN entropy</th><th class="sig-head">SIGReg</th></tr></thead>
@@ -301,13 +301,14 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
   <svg id="spectrum" viewBox="0 0 680 410" role="img" aria-label="Interactive demonstration: representation vectors on a circle and their eigenvalue spectrum, with effective rank responding to spread" width="680" height="410"></svg>
   <figcaption><span class="fig-num">Figure 2.</span> Toy spectrum. Nine unit vectors (left) and the eigenvalues of their Gram matrix (right). Spreading the vectors flattens the spectrum, raising effective rank from 1 toward 9. Moving the slider stops the animation.</figcaption>
 </figure>
-<p>Prior work: this is the I-VNE+<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a> / VNE<a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> objective family (<span class="imath" data-tex="UU^{\top}"></span> and the feature covariance share nonzero eigenvalues). Related second-order anti-collapse methods: whitening<a class="cite" href="#ref-5" title="Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. Whitening for Self-Sup…">[5]</a>, Barlow Twins<a class="cite" href="#ref-6" title="Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. Barlow Twins: Self-…">[6]</a>, VICReg<a class="cite" href="#ref-7" title="Bardes, A., Ponce, J., and LeCun, Y. VICReg: Variance-Invariance-Covariance R…">[7]</a>, dimensional-collapse analysis<a class="cite" href="#ref-8" title="Jing, L., Vincent, P., LeCun, Y., and Tian, Y. Understanding Dimensional Coll…">[8]</a>, maximum entropy coding<a class="cite" href="#ref-9" title="Liu, X., Wang, Z., Li, Y., and Wang, S. Self-Supervised Learning via Maximum …">[9]</a>, the Vendi score<a class="cite" href="#ref-10" title="Friedman, D. and Dieng, A. B. The Vendi Score: A Diversity Evaluation Metric …">[10]</a>, matrix information theory<a class="cite" href="#ref-11" title="Zhang, Y., Tan, Z., Yang, J., Huang, W., and Yuan, Y. Matrix Information Theo…">[11]</a>. VN trains on the rank diagnostic itself.</p>
+<h3>Prior work</h3>
+<p>This objective belongs to the I-VNE+<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a> / VNE<a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> family: <span class="imath" data-tex="UU^{\top}"></span> and the feature covariance share the same nonzero eigenvalues. Other second-order approaches to collapse include whitening<a class="cite" href="#ref-5" title="Ermolov, A., Siarohin, A., Sangineto, E., and Sebe, N. Whitening for Self-Sup…">[5]</a>, Barlow Twins<a class="cite" href="#ref-6" title="Zbontar, J., Jing, L., Misra, I., LeCun, Y., and Deny, S. Barlow Twins: Self-…">[6]</a>, VICReg<a class="cite" href="#ref-7" title="Bardes, A., Ponce, J., and LeCun, Y. VICReg: Variance-Invariance-Covariance R…">[7]</a>, dimensional-collapse analysis<a class="cite" href="#ref-8" title="Jing, L., Vincent, P., LeCun, Y., and Tian, Y. Understanding Dimensional Coll…">[8]</a>, maximum entropy coding<a class="cite" href="#ref-9" title="Liu, X., Wang, Z., Li, Y., and Wang, S. Self-Supervised Learning via Maximum …">[9]</a>, the Vendi score<a class="cite" href="#ref-10" title="Friedman, D. and Dieng, A. B. The Vendi Score: A Diversity Evaluation Metric …">[10]</a>, and matrix information theory<a class="cite" href="#ref-11" title="Zhang, Y., Tan, Z., Yang, J., Huang, W., and Yuan, Y. Matrix Information Theo…">[11]</a>. With VN, we train directly on the rank diagnostic itself.</p>
 <p class="footnote" id="fn-2">‡ Backprop through <code>torch.linalg.eigvalsh</code> uses a closed-form backward, not the solver: Hellmann–Feynman gives <span class="imath" data-tex="\partial \lambda_i / \partial A = q_i q_i^{\top}"></span>, hence <span class="imath" data-tex="\partial L / \partial A = Q\, \mathrm{diag}(\partial L / \partial \lambda)\, Q^{\top}"></span>. Eigengap factors <span class="imath" data-tex="1/(\lambda_i - \lambda_j)"></span> only enter eigen<em>vector</em> derivatives, so a spectral function like <span class="imath" data-tex="S(\rho)"></span> stays differentiable at crossings; near-zero eigenvalues are clamped before the <span class="imath" data-tex="\log"></span>.</p>
 </section>
 
 <section id="faster">
 <h2>Faster</h2>
-<p>Setup: CIFAR-10 / ResNet-18, three seeds per arm, 120 epochs. Frozen checkpoints at 11 epochs, evaluated with a ridge probe and a parameter-free cosine kNN.<sup class="fn"><a href="#fn-4">‖</a></sup> Each arm tuned separately.</p>
+<p>We start with CIFAR-10 / ResNet-18: three seeds per arm and 120 epochs. At 11 points during training, we freeze the model and evaluate it with a ridge probe and parameter-free cosine kNN.<sup class="fn"><a href="#fn-4">‖</a></sup> Each arm is tuned separately.</p>
 <figure class="fig fig-wide" id="fig-3">
   <div class="fig-controls" role="group" aria-label="Learning-curve metric">
     <button data-curve="ridge" class="active" aria-pressed="true">Ridge probe</button>
@@ -337,7 +338,7 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
   <svg id="pareto-chart" viewBox="0 0 900 430" role="img" aria-label="Frozen accuracy against cumulative GPU seconds for VN and SIGReg, log time axis" width="900" height="430"></svg>
   <figcaption><span class="fig-num">Figure 5.</span> Frozen accuracy vs cumulative GPU seconds (log scale), mean of three seeds. Dashed line: SIGReg's final accuracy (120 epochs, 4,781 GPU-s). VN crosses it near 1,059 GPU-s in the ridge view (3.0&times; less compute in the kNN view).</figcaption>
 </figure>
-<p>Caveat: all numbers are frozen-checkpoint evaluations. Online probes can behave differently; we don't report them.</p>
+<p>One caveat: all of these numbers come from frozen-checkpoint evaluations. Online probes can behave differently, and we do not report them here.</p>
 <p class="footnote" id="fn-4">‖ Every readout keeps the encoder frozen and attaches the simplest possible classifier to its features. Ridge: a closed-form linear classifier with ℓ2 regularization. Linear probe: a linear classifier trained by gradient descent. kNN: label each test image by the majority vote of its k = 20 nearest training features under cosine similarity — no trained parameters at all, so it cannot flatter weak features through probe tuning. "Hitting a frozen-accuracy threshold" means a readout reaching a given accuracy.</p>
 </section>
 
@@ -368,13 +369,55 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
   </div>
   <figcaption><span class="fig-num">Table 1.</span> Screens outside images, values &times;100, bold = higher arm. Main readout: linear probe (CoverType) or frozen accuracy (Speech Commands, UCF101). CoverType is one seed; the others are three.</figcaption>
 </figure>
-<p class="footnote" id="fn-5">¶ Imagenette<a class="cite" href="#ref-19" title="Howard, J. Imagenette. fast.ai dataset release, 2019.">[19]</a>: a 10-class subset of ImageNet (~13k higher-resolution photos of easily distinguished classes) curated by fast.ai. ViT-S<a class="cite" href="#ref-20" title="Dosovitskiy, A., et al. An Image is Worth 16×16 Words: Transformers for Image…">[20]</a> is a small Vision Transformer (~22M parameters) — a second encoder family, checking the result is not ResNet-specific.</p>
+<p class="footnote" id="fn-5">¶ Imagenette<a class="cite" href="#ref-17" title="Howard, J. Imagenette. fast.ai dataset release, 2019.">[17]</a>: a 10-class subset of ImageNet (~13k higher-resolution photos of easily distinguished classes) curated by fast.ai. ViT-S<a class="cite" href="#ref-18" title="Dosovitskiy, A., et al. An Image is Worth 16×16 Words: Transformers for Image…">[18]</a> is a small Vision Transformer (~22M parameters) — a second encoder family, checking the result is not ResNet-specific.</p>
 
-<p class="footnote" id="fn-6">†† CoverType<a class="cite" href="#ref-21" title="Blackard, J. A. and Dean, D. J. Comparative accuracies of artificial neural n…">[21]</a>: predict a forest's cover type (7 classes) from 54 cartographic features — a standard tabular benchmark, trained SCARF-style<a class="cite" href="#ref-22" title="Bahri, D., Jiang, H., Tay, Y., and Metzler, D. SCARF: Self-Supervised Contras…">[22]</a> with random feature corruption as the augmentation. Speech Commands<a class="cite" href="#ref-23" title="Warden, P. Speech Commands: A Dataset for Limited-Vocabulary Speech Recogniti…">[23]</a>: one-second audio clips of 35 spoken keywords. UCF101<a class="cite" href="#ref-24" title="Soomro, K., Zamir, A. R., and Shah, M. UCF101: A Dataset of 101 Human Actions…">[24]</a>: ~13k short video clips spanning 101 human actions.</p>
+<p class="footnote" id="fn-6">†† CoverType<a class="cite" href="#ref-19" title="Blackard, J. A. and Dean, D. J. Comparative accuracies of artificial neural n…">[19]</a>: predict a forest's cover type (7 classes) from 54 cartographic features — a standard tabular benchmark, trained SCARF-style<a class="cite" href="#ref-20" title="Bahri, D., Jiang, H., Tay, Y., and Metzler, D. SCARF: Self-Supervised Contras…">[20]</a> with random feature corruption as the augmentation. Speech Commands<a class="cite" href="#ref-21" title="Warden, P. Speech Commands: A Dataset for Limited-Vocabulary Speech Recogniti…">[21]</a>: one-second audio clips of 35 spoken keywords. UCF101<a class="cite" href="#ref-22" title="Soomro, K., Zamir, A. R., and Shah, M. UCF101: A Dataset of 101 Human Actions…">[22]</a>: ~13k short video clips spanning 101 human actions.</p>
 </section>
 
 <section id="geometry">
 <h2>Geometry</h2>
+<p>Three measurements do the work in this section. All of them run on frozen features, and none of them train anything.</p>
+<figure class="fig" id="backbone-map">
+  <svg viewBox="0 0 760 200" role="img" aria-label="Where each measurement is taken: backbone features are kept and evaluated, projector outputs are discarded after training" width="760" height="200">
+    <defs>
+      <marker id="arr-bb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="diag-arrowhead"/>
+      </marker>
+    </defs>
+    <rect x="8" y="52" width="108" height="60" class="diag-box"/>
+    <text x="62" y="88" class="diag-label" text-anchor="middle">views</text>
+    <path d="M116 82 L150 82" class="diag-arrow" marker-end="url(#arr-bb)"/>
+
+    <rect x="154" y="52" width="150" height="60" class="diag-box diag-shared"/>
+    <text x="229" y="78" class="diag-label" text-anchor="middle">backbone</text>
+    <text x="229" y="97" class="diag-note" text-anchor="middle">ResNet-18 / ViT-S</text>
+    <path d="M304 82 L348 82" class="diag-arrow" marker-end="url(#arr-bb)"/>
+
+    <rect x="352" y="52" width="150" height="60" class="diag-box diag-shared"/>
+    <text x="427" y="78" class="diag-label" text-anchor="middle">MLP projector</text>
+    <text x="427" y="97" class="diag-note" text-anchor="middle">training only</text>
+    <path d="M502 82 L546 82" class="diag-arrow" marker-end="url(#arr-bb)"/>
+
+    <rect x="550" y="52" width="136" height="60" class="diag-card diag-card-vn"/>
+    <text x="618" y="78" class="diag-card-title" text-anchor="middle">the loss</text>
+    <text x="618" y="97" class="diag-note" text-anchor="middle">align + entropy</text>
+
+    <path d="M229 112 L229 152" class="diag-arrow diag-arrow-vn" marker-end="url(#arr-bb)"/>
+    <rect x="139" y="152" width="180" height="30" class="diag-card diag-card-vn"/>
+    <text x="229" y="172" class="diag-item" text-anchor="middle">kept &#183; measured here</text>
+
+    <path d="M427 112 L427 152" class="diag-arrow" marker-end="url(#arr-bb)"/>
+    <rect x="337" y="152" width="180" height="30" class="diag-box"/>
+    <text x="427" y="172" class="diag-item" text-anchor="middle">discarded after training</text>
+  </svg>
+  <figcaption>Where each number comes from. The backbone is the part you keep: every readout in this note &mdash; ridge, probe, kNN, 1-NN, PCA, and the panel&nbsp;b effective ranks &mdash; is computed on its frozen output. The projector exists only to give the loss somewhere to act, and is thrown away afterwards; Figure&nbsp;8a is the one measurement taken there.</figcaption>
+</figure>
+<p><strong>Explained variance.</strong> Fit PCA on the backbone features of held-out images and ask what share of the total variance the first two components hold: <span class="imath" data-tex="\sum_{k \le 2} \lambda_k / \sum_k \lambda_k"></span> over the covariance eigenvalues. A high share means two directions describe most of the cloud. That makes a tidy scatter plot, but it also means the remaining dimensions are carrying little.</p>
+<p><strong>1-NN.</strong> Give each held-out image the label of its single nearest neighbour in the full feature space. There is nothing to fit, so it reads the geometry directly: it scores well only if same-class images actually sit near each other, and no choice of probe or regularization can flatter it.</p>
+<p><strong>Effective rank.</strong> Take the eigenvalues of the feature covariance (or of the Gram matrix, on the projector side), normalize them to sum to one, <span class="imath" data-tex="p_k = \lambda_k / \sum_j \lambda_j"></span>, and exponentiate their entropy:</p>
+<p class="equation" data-tex="\mathrm{erank} = \exp\!\left(-\sum_k p_k \log p_k\right)"></p>
+<p>If a single direction holds all the variance, this is 1. If <span class="imath" data-tex="d"></span> directions hold it equally, it is exactly <span class="imath" data-tex="d"></span>. So it answers "how many dimensions is this representation really using", as a smooth number rather than a hard count<a class="cite" href="#ref-4" title="Garrido, Q., Balestriero, R., Najman, L., and LeCun, Y. RankMe: Assessing the…">[4]</a>. It is the same quantity as <span class="imath" data-tex="\exp S(\rho)"></span> from the objective section.</p>
+<p>Two cautions when reading the numbers below. On the projector (Figure 8a), VN's effective rank is high partly by construction — that is the quantity its loss maximizes, so a high value confirms the objective is doing its job, not that the features are good. The backbone (Figure 8b) is the interesting case, because nothing optimizes its spectrum directly. And effective rank depends on whether you ℓ2-normalize the features first, which is why panel b reports both; the two definitions disagree about SIGReg.</p>
 <figure class="fig fig-wide" id="fig-7">
   <div class="fig-controls geometry-controls">
     <div role="group" aria-label="Displayed classes">
@@ -422,20 +465,19 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
 <li>Raw covariance: SIGReg falls to ~4 while its accuracy rises (a few directions carry nearly all variance); VN grows to 163.</li>
 <li>ℓ2-normalized features first: SIGReg 77, VN 178.</li>
 </ul>
-<p>Both are shown because they disagree about SIGReg. Either way VN is much higher-rank. This is correlation with frozen accuracy, not a causal claim.</p>
 </section>
 
 <section id="discussion">
 <h2>Discussion</h2>
-<p>Nobody had run this comparison. VNE<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a><a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> predates SIGReg<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a> by three years, LeJEPA doesn't cite it, and its ImageNet-1k number was mid-table (72.1, against 74.3 for BYOL<a class="cite" href="#ref-12" title="Grill, J.-B., et al. Bootstrap Your Own Latent: A New Approach to Self-Superv…">[12]</a> and 75.3 for SwAV<a class="cite" href="#ref-13" title="Caron, M., Misra, I., Mairal, J., Goyal, P., Bojanowski, P., and Joulin, A. U…">[13]</a>). Fixed-budget accuracy, the field's default report, is also where VN looks weakest.</p>
-<p>The claim is narrow: same pipeline, both arms tuned separately, VN hits the same frozen accuracy in less GPU time and ends higher, in all three image settings.</p>
-<p>Limits: ViT-S on ImageNet-100 is the largest run, its learning rates came from Imagenette without a retune, we never ran it distributed, and the objective is I-VNE+/VNE's. We ran the comparison, not the idea.</p>
+<p>We did not find a paper that directly compares SIGReg with VN in a LeJEPA-style setup. I-VNE+ and VNE<a class="cite" href="#ref-2" title="Kim, J. and Rhee, W. Mutual Information Estimation as a Difference of Entropi…">[2]</a><a class="cite" href="#ref-3" title="Kim, J., Kang, S., Hwang, D., Shin, J., and Rhee, W. VNE: An Effective Method…">[3]</a> introduced this VN objective before SIGReg<a class="cite" href="#ref-1" title="Balestriero, R. and LeCun, Y. LeJEPA: Provable and Scalable Self-Supervised L…">[1]</a> existed, and LeJEPA does not test it. The new part here is the head-to-head, not the loss.</p>
+<p>Both arms use the same encoder, MLP projector, augmentations, optimizer family, and frozen evaluations, and we tune each one separately. In all three image settings, VN reaches the same frozen accuracy in less GPU time and finishes higher.</p>
+<p>The largest run here is ViT-S on ImageNet-100. We reused its learning rates from Imagenette instead of retuning them, and we did not test distributed training. The result is clear in the harnesses we ran, but we do not yet know whether it holds at LeJEPA's largest scales.</p>
 </section>
 
 <section id="appendix">
 <h2>Appendix</h2>
 <p><strong>Protocol.</strong> CIFAR-10 / ResNet-18: 120 epochs, batch 512, three seeds per arm, two global and six local crops, frozen evaluation at 11 checkpoints (ridge, full linear probe, cosine kNN-20, CIFAR-100 transfer probes at selected checkpoints). Imagenette / ViT-S: same conventions, three seeds. Tuned settings: SIGReg lr 0.001, λ 0.02; VN lr 0.01. GPU seconds measured per epoch on the training device.</p>
-<p><strong>Projector ablation (the "naked" in the title).</strong> VN keeps training with the MLP projector removed — the loss runs directly on backbone features. Quality drops though (Figure 9): ~4 points in-domain (p100 85.9 vs 90.2, kNN 83.1 vs 87.1) and far more on transfer (CIFAR-100 kNN 36.3 vs 48.8, probe 42.6 vs 58.2). The projector looks like part of the generalizing substrate, not an artifact, so it stays in the recipe for both arms.</p>
+<p><strong>Projector ablation (the "naked" in the title).</strong> VN keeps training when we remove the MLP projector and apply the loss directly to the backbone features. Quality drops, though (Figure 9): ~4 points in-domain (p100 85.9 vs 90.2, kNN 83.1 vs 87.1) and far more on transfer (CIFAR-100 kNN 36.3 vs 48.8, probe 42.6 vs 58.2). The projector seems to be part of what makes the features transfer, so it stays in the recipe for both arms.</p>
 <figure class="fig" id="fig-9">
   <div id="naked-bars" class="result-bars" aria-live="polite"></div>
   <figcaption><span class="fig-num">Figure 9.</span> Naked VN vs the standard recipe, CIFAR-10 / ResNet-18 at 40 epochs, mean of two seeds. Dropping the training-time MLP projector costs ~4 points in-domain and 12.5&ndash;15.6 points on CIFAR-100 transfer.</figcaption>
@@ -457,7 +499,7 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
   year          = {2026},
   month         = {July},
   institution   = {Tear Labs},
-  url           = {https://research.tearlabs.ai/__naked-vn/},
+  url           = {https://research.tearlabs.ai/naked-vn/},
   note          = {arXiv ID pending}
 }</code></pre>
 </section>
@@ -476,19 +518,17 @@ Keeping the same encoder, MLP projector, augmentations, optimizer, and evaluatio
 <li id="ref-9">Liu, X., Wang, Z., Li, Y., and Wang, S. <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/dc709714c52b35f2f34aca2a92b06bc8-Abstract-Conference.html">Self-Supervised Learning via Maximum Entropy Coding</a>. NeurIPS 2022.</li>
 <li id="ref-10">Friedman, D. and Dieng, A.&nbsp;B. <a href="https://arxiv.org/abs/2210.02410">The Vendi Score: A Diversity Evaluation Metric for Machine Learning</a>. TMLR 2023.</li>
 <li id="ref-11">Zhang, Y., Tan, Z., Yang, J., Huang, W., and Yuan, Y. <a href="https://arxiv.org/abs/2305.17326">Matrix Information Theory for Self-Supervised Learning</a>. arXiv:2305.17326, 2023.</li>
-<li id="ref-12">Grill, J.-B., et&nbsp;al. <a href="https://arxiv.org/abs/2006.07733">Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning</a>. NeurIPS 2020.</li>
-<li id="ref-13">Caron, M., Misra, I., Mairal, J., Goyal, P., Bojanowski, P., and Joulin, A. <a href="https://arxiv.org/abs/2006.09882">Unsupervised Learning of Visual Features by Contrasting Cluster Assignments</a>. NeurIPS 2020.</li>
-<li id="ref-14">LeCun, Y. <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a>. OpenReview, 2022.</li>
-<li id="ref-15">Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., LeCun, Y., and Ballas, N. <a href="https://arxiv.org/abs/2301.08243">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</a> (I-JEPA). CVPR 2023.</li>
-<li id="ref-16">Kuang, Y., Dagade, Y., Rudner, T.&nbsp;G.&nbsp;J., Balestriero, R., and LeCun, Y. <a href="https://arxiv.org/abs/2602.01456">Rectified LpJEPA: Joint-Embedding Predictive Architectures with Sparse and Maximum-Entropy Representations</a>. arXiv:2602.01456, 2026.</li>
-<li id="ref-17">Krizhevsky, A. <a href="https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf">Learning Multiple Layers of Features from Tiny Images</a>. Technical report, University of Toronto, 2009.</li>
-<li id="ref-18">He, K., Zhang, X., Ren, S., and Sun, J. <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>. CVPR 2016.</li>
-<li id="ref-19">Howard, J. <a href="https://github.com/fastai/imagenette">Imagenette</a>. fast.ai dataset release, 2019.</li>
-<li id="ref-20">Dosovitskiy, A., et&nbsp;al. <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16×16 Words: Transformers for Image Recognition at Scale</a>. ICLR 2021.</li>
-<li id="ref-21">Blackard, J.&nbsp;A. and Dean, D.&nbsp;J. <a href="https://archive.ics.uci.edu/dataset/31/covertype">Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables</a>. Computers and Electronics in Agriculture, 1999.</li>
-<li id="ref-22">Bahri, D., Jiang, H., Tay, Y., and Metzler, D. <a href="https://arxiv.org/abs/2106.15147">SCARF: Self-Supervised Contrastive Learning using Random Feature Corruption</a>. ICLR 2022.</li>
-<li id="ref-23">Warden, P. <a href="https://arxiv.org/abs/1804.03209">Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition</a>. arXiv:1804.03209, 2018.</li>
-<li id="ref-24">Soomro, K., Zamir, A.&nbsp;R., and Shah, M. <a href="https://arxiv.org/abs/1212.0402">UCF101: A Dataset of 101 Human Actions Classes From Videos in The Wild</a>. arXiv:1212.0402, 2012.</li>
+<li id="ref-12">LeCun, Y. <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a>. OpenReview, 2022.</li>
+<li id="ref-13">Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., LeCun, Y., and Ballas, N. <a href="https://arxiv.org/abs/2301.08243">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</a> (I-JEPA). CVPR 2023.</li>
+<li id="ref-14">Kuang, Y., Dagade, Y., Rudner, T.&nbsp;G.&nbsp;J., Balestriero, R., and LeCun, Y. <a href="https://arxiv.org/abs/2602.01456">Rectified LpJEPA: Joint-Embedding Predictive Architectures with Sparse and Maximum-Entropy Representations</a>. arXiv:2602.01456, 2026.</li>
+<li id="ref-15">Krizhevsky, A. <a href="https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf">Learning Multiple Layers of Features from Tiny Images</a>. Technical report, University of Toronto, 2009.</li>
+<li id="ref-16">He, K., Zhang, X., Ren, S., and Sun, J. <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>. CVPR 2016.</li>
+<li id="ref-17">Howard, J. <a href="https://github.com/fastai/imagenette">Imagenette</a>. fast.ai dataset release, 2019.</li>
+<li id="ref-18">Dosovitskiy, A., et&nbsp;al. <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16×16 Words: Transformers for Image Recognition at Scale</a>. ICLR 2021.</li>
+<li id="ref-19">Blackard, J.&nbsp;A. and Dean, D.&nbsp;J. <a href="https://archive.ics.uci.edu/dataset/31/covertype">Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables</a>. Computers and Electronics in Agriculture, 1999.</li>
+<li id="ref-20">Bahri, D., Jiang, H., Tay, Y., and Metzler, D. <a href="https://arxiv.org/abs/2106.15147">SCARF: Self-Supervised Contrastive Learning using Random Feature Corruption</a>. ICLR 2022.</li>
+<li id="ref-21">Warden, P. <a href="https://arxiv.org/abs/1804.03209">Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition</a>. arXiv:1804.03209, 2018.</li>
+<li id="ref-22">Soomro, K., Zamir, A.&nbsp;R., and Shah, M. <a href="https://arxiv.org/abs/1212.0402">UCF101: A Dataset of 101 Human Actions Classes From Videos in The Wild</a>. arXiv:1212.0402, 2012.</li>
 </ol>
 </section>
     </article>

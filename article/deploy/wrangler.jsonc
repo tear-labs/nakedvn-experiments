@@ -1,7 +1,8 @@
 {
-  // Serves the article at research.tearlabs.ai/__naked-vn/* via a path-scoped
-  // Worker route. All other paths on that hostname keep hitting the existing
-  // origin (the route pattern never matches them).
+  // Serves the article at research.tearlabs.ai/naked-vn/* via path-scoped
+  // Worker routes. All other paths on that hostname keep hitting the existing
+  // origin (the route patterns never match them). The /__naked-vn* route is
+  // kept only so pre-publication links 301 to the canonical path.
   "name": "tearlabs-naked-vn",
   "main": "worker.js",
   "compatibility_date": "2026-08-01",
@@ -10,6 +11,7 @@
     "binding": "ASSETS"
   },
   "routes": [
+    { "pattern": "research.tearlabs.ai/naked-vn*", "zone_name": "tearlabs.ai" },
     { "pattern": "research.tearlabs.ai/__naked-vn*", "zone_name": "tearlabs.ai" }
   ],
   "workers_dev": false

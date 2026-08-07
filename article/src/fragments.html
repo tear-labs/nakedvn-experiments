@@ -181,6 +181,42 @@
   </div>
   <figcaption><span class="fig-num">Table 1.</span> Screens outside images, values &times;100, bold = higher arm. Main readout: linear probe (CoverType) or frozen accuracy (Speech Commands, UCF101). CoverType is one seed; the others are three.</figcaption>
 </figure>
+<!-- fragment: backbone-map -->
+<figure class="fig" id="backbone-map">
+  <svg viewBox="0 0 760 200" role="img" aria-label="Where each measurement is taken: backbone features are kept and evaluated, projector outputs are discarded after training" width="760" height="200">
+    <defs>
+      <marker id="arr-bb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="diag-arrowhead"/>
+      </marker>
+    </defs>
+    <rect x="8" y="52" width="108" height="60" class="diag-box"/>
+    <text x="62" y="88" class="diag-label" text-anchor="middle">views</text>
+    <path d="M116 82 L150 82" class="diag-arrow" marker-end="url(#arr-bb)"/>
+
+    <rect x="154" y="52" width="150" height="60" class="diag-box diag-shared"/>
+    <text x="229" y="78" class="diag-label" text-anchor="middle">backbone</text>
+    <text x="229" y="97" class="diag-note" text-anchor="middle">ResNet-18 / ViT-S</text>
+    <path d="M304 82 L348 82" class="diag-arrow" marker-end="url(#arr-bb)"/>
+
+    <rect x="352" y="52" width="150" height="60" class="diag-box diag-shared"/>
+    <text x="427" y="78" class="diag-label" text-anchor="middle">MLP projector</text>
+    <text x="427" y="97" class="diag-note" text-anchor="middle">training only</text>
+    <path d="M502 82 L546 82" class="diag-arrow" marker-end="url(#arr-bb)"/>
+
+    <rect x="550" y="52" width="136" height="60" class="diag-card diag-card-vn"/>
+    <text x="618" y="78" class="diag-card-title" text-anchor="middle">the loss</text>
+    <text x="618" y="97" class="diag-note" text-anchor="middle">align + entropy</text>
+
+    <path d="M229 112 L229 152" class="diag-arrow diag-arrow-vn" marker-end="url(#arr-bb)"/>
+    <rect x="139" y="152" width="180" height="30" class="diag-card diag-card-vn"/>
+    <text x="229" y="172" class="diag-item" text-anchor="middle">kept &#183; measured here</text>
+
+    <path d="M427 112 L427 152" class="diag-arrow" marker-end="url(#arr-bb)"/>
+    <rect x="337" y="152" width="180" height="30" class="diag-box"/>
+    <text x="427" y="172" class="diag-item" text-anchor="middle">discarded after training</text>
+  </svg>
+  <figcaption>Where each number comes from. The backbone is the part you keep: every readout in this note &mdash; ridge, probe, kNN, 1-NN, PCA, and the panel&nbsp;b effective ranks &mdash; is computed on its frozen output. The projector exists only to give the loss somewhere to act, and is thrown away afterwards; Figure&nbsp;8a is the one measurement taken there.</figcaption>
+</figure>
 <!-- fragment: fig-7 -->
 <figure class="fig fig-wide" id="fig-7">
   <div class="fig-controls geometry-controls">

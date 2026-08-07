@@ -135,6 +135,8 @@ def check_html() -> None:
     assert render_article() == committed, (
         "committed index.html is stale — run build_site.py after editing src/"
     )
+    for unrelated_comparison in ("BYOL", "SwAV", "mid-table"):
+        assert unrelated_comparison not in committed, unrelated_comparison
     audit = Audit()
     audit.feed(committed)
     assert audit.sections == SECTIONS, audit.sections
@@ -148,11 +150,11 @@ def check_html() -> None:
         "eigenspectrum-chart", "rank-chart", "modality-rows", "provenance",
         "naked-bars", "in100-chart",
         *(f"fig-{index}" for index in range(1, 11)), "table-1",
-        *(f"ref-{index}" for index in range(1, 25)),
+        *(f"ref-{index}" for index in range(1, 23)),
     }
     assert required <= audit.ids, required - audit.ids
     cited = {target for target in audit.anchors if target.startswith("ref-")}
-    assert cited == {f"ref-{index}" for index in range(1, 25)}, cited
+    assert cited == {f"ref-{index}" for index in range(1, 23)}, cited
     for target in audit.anchors:
         assert target in audit.ids, target
     for path in audit.local_assets:

@@ -1,9 +1,9 @@
 # TODO — NakedVN citation & release
 
-The article lives at **`https://research.tearlabs.ai/__naked-vn/`** (unlinked, so
-reachable only if you have the URL). That URL is baked into the page's citation
-meta tags, the BibTeX block, `CITATION.cff`, and the PDF — keeping it is the
-decision recorded in step 2, so it must stay live for good.
+The article lives at **`https://research.tearlabs.ai/naked-vn/`**. That URL is
+baked into the page's citation meta tags, the BibTeX block, `CITATION.cff`, and
+the PDF, so it must stay live for good. The pre-publication path `/__naked-vn/`
+301s to it.
 
 ## 0. State of play (2026-08-06)
 
@@ -21,22 +21,23 @@ decision recorded in step 2, so it must stay live for good.
       12-page preprint compiles from the tarball with zero LaTeX warnings, live
       page and PDF byte-identical to the build.
 
-## 1. Deploy (hidden)
+## 1. Deploy
 
-- [x] Article live at `https://research.tearlabs.ai/__naked-vn/` — a path-scoped
+- [x] Article live at `https://research.tearlabs.ai/naked-vn/` — a path-scoped
       Cloudflare Worker route (`article/deploy/deploy.sh`; auth:
       `CLOUDFLARE_API_KEY` from `~/.config/.env.global`, exported as
-      `CLOUDFLARE_API_TOKEN`). The route covers only `/__naked-vn*`; the existing
+      `CLOUDFLARE_API_TOKEN`). The route covers only `/naked-vn*`; the existing
       app on that subdomain is untouched.
-- [x] PDF live at `https://research.tearlabs.ai/__naked-vn/naked-vn.pdf`
+- [x] PDF live at `https://research.tearlabs.ai/naked-vn/naked-vn.pdf`
       (it is the compiled LaTeX preprint, not a web print).
 - [x] All five Highwire `citation_*` tags serve on the live page.
 
 ## 2. Permanent URL — decided
 
-- [x] **Keep `/__naked-vn/`.** Nothing to change before arXiv. If a prettier
-      public path is ever wanted, add it as a redirect *to* this one rather than
-      moving the canonical URL — citations must not point at a URL that 404s.
+- [x] **`/naked-vn/` is canonical**, renamed from `/__naked-vn/` before arXiv.
+      The old path 301s to it in `article/deploy/worker.js`. Any future path
+      should redirect *to* this one rather than replace it — citations must
+      never point at a URL that 404s.
 
 ## 3. Strip AI attribution from public git history — IN PROGRESS
 
@@ -83,7 +84,7 @@ seed×threshold pairs, 7 counts thresholds — but a reader may try to reconcile
 
 ## 6. Discoverability — blocked on a decision
 
-Nothing public links to `/__naked-vn/`, so Google Scholar's crawler cannot reach
+Nothing public links to `/naked-vn/`, so Google Scholar's crawler cannot reach
 it. arXiv alone will get the paper indexed and onto the author profile; the link
 below only decides whether the tearlabs.ai copy is merged as a second version.
 
