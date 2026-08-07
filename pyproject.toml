@@ -23,7 +23,7 @@ dev = [
 story = [
     "markdown>=3.6",
     "pillow>=10.4.0",
-    "mdtex @ git+https://github.com/tear-labs/mdtex.git@265dac91297d1ebc618a744bd833029669676d67",
+    "mdtex @ git+https://github.com/tear-labs/mdtex.git@e15a66b5236b7f925395767bea824c3415b5714c",
 ]
 
 [build-system]

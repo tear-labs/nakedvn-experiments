@@ -39,22 +39,13 @@ the PDF, so it must stay live for good. The pre-publication path `/__naked-vn/`
       should redirect *to* this one rather than replace it — citations must
       never point at a URL that 404s.
 
-## 3. Strip AI attribution from public git history — IN PROGRESS
+## 3. Strip AI attribution from public git history — done
 
-History is rewritten locally in both public repos (`Co-Authored-By: Claude…` and
-`Claude-Session:…` removed from every message; trees verified byte-identical;
-`pre-strip-backup` tags the old nakedvn HEAD locally). The force-pushes need a
-human to run them:
-
-```bash
-cd /home/lev/code/Experiments/mdtex && git push --force-with-lease origin main
-cd /home/lev/code/Experiments/nakedvn-experiments && git push --force-with-lease origin main
-```
-
-- [ ] Push both.
-- [ ] **Then repin mdtex**: the rewrite changed its sha, so
-      `pyproject.toml` must move from `mdtex@265dac91…` to `mdtex@e15a66b5…`;
-      refresh `uv.lock`, re-run the article build, commit.
+- [x] Both public repos rewritten and force-pushed; zero AI trailers remain in
+      either remote history, and every tree was verified byte-identical to
+      before the rewrite.
+- [x] mdtex repinned to `e15a66b5…` (the rewrite changed its sha), `uv.lock`
+      refreshed, article build re-verified.
 - [ ] Keep future public-repo commits free of AI trailers.
 
 ## 4. arXiv (checklist: `article/SUBMISSION.md`)

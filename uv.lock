@@ -724,7 +724,7 @@ wheels = [
 [[package]]
 name = "mdtex"
 version = "0.1.0"
-source = { git = "https://github.com/tear-labs/mdtex.git?rev=265dac91297d1ebc618a744bd833029669676d67#265dac91297d1ebc618a744bd833029669676d67" }
+source = { git = "https://github.com/tear-labs/mdtex.git?rev=e15a66b5236b7f925395767bea824c3415b5714c#e15a66b5236b7f925395767bea824c3415b5714c" }
 
 [[package]]
 name = "mdurl"
@@ -936,7 +936,7 @@ story = [
 requires-dist = [
     { name = "lejepa", git = "https://github.com/galilai-group/lejepa.git?rev=c293d291ca87cd4fddee9d3fffe4e914c7272052" },
     { name = "markdown", marker = "extra == 'story'", specifier = ">=3.6" },
-    { name = "mdtex", marker = "extra == 'story'", git = "https://github.com/tear-labs/mdtex.git?rev=265dac91297d1ebc618a744bd833029669676d67" },
+    { name = "mdtex", marker = "extra == 'story'", git = "https://github.com/tear-labs/mdtex.git?rev=e15a66b5236b7f925395767bea824c3415b5714c" },
     { name = "modal", specifier = ">=0.63.0" },
     { name = "numpy", specifier = ">=1.26.0" },
     { name = "pillow", marker = "extra == 'story'", specifier = ">=10.4.0" },
