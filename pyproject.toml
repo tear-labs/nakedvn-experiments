@@ -4,7 +4,8 @@ version = "1.0.0"
 description = "Experiment code and committed results for the NakedVN objective (von Neumann entropy + pairwise view alignment replacing SIGReg)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Tear Labs" }]
 dependencies = [
     "modal>=0.63.0",
@@ -27,7 +28,7 @@ story = [
 ]
 
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

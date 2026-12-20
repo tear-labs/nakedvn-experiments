@@ -8,7 +8,7 @@ authors:
 date-released: "2026-07-27"
 url: "https://research.tearlabs.ai/naked-vn/"
 repository-code: "https://github.com/tear-labs/nakedvn-experiments"
-license: Apache-2.0
+license: LicenseRef-MITNC-1.0
 preferred-citation:
   type: report
   title: "Naked Von Neumann: VN Entropy is Better and Faster for JEPA"

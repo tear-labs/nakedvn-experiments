@@ -7,7 +7,7 @@ self-supervised pipeline.
 
 > Article: https://research.tearlabs.ai/naked-vn/
 
-Licensed under Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+Licensed under MITNC-1.0 (MIT + No Claude License; see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 © Tear Labs Corp. — company-sponsored open research.
 
 ## What is here
